@@ -675,60 +675,61 @@ pre.code::before{
 @media (max-width:780px){.case-grid{grid-template-columns:1fr}}
 
 /* ─────────────────────────────────────────────────────────────
-   DEPLOY CTA
-─────────────────────────────────────────────────────────────── */
-.deploy{
-  background:var(--ink);color:var(--paper);
-  padding:120px 0;
-  margin-top:0;
-  position:relative;overflow:hidden;
-}
-.deploy::before{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(circle at 80% 30%,rgba(181,74,46,.25),transparent 50%);
-}
-.deploy .shell{position:relative;z-index:2}
-.deploy h2{
-  font-family:var(--serif);font-size:clamp(40px,6vw,86px);
-  font-weight:300;letter-spacing:-.03em;line-height:.98;
-  margin-bottom:30px;
-}
-.deploy h2 em{font-style:italic;color:var(--terracotta)}
-.deploy p{font-size:18px;max-width:54ch;color:#c8c2b3;line-height:1.55;margin-bottom:40px}
-.deploy-steps{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:50px;
-}
-.dstep{padding:24px 0;border-top:1px solid #3a342a}
-.dstep .n{
-  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
-  color:var(--terracotta);text-transform:uppercase;margin-bottom:14px;
-}
-.dstep h4{font-family:var(--serif);font-size:22px;font-weight:420;margin-bottom:10px}
-.dstep p{font-size:14.5px;color:#a8a294}
-.dstep code{
-  display:block;margin-top:12px;font-family:var(--mono);font-size:12.5px;
-  padding:10px 14px;background:#0a0805;border-radius:4px;color:#e89d4c;
-  border:1px solid #2a2620;
-}
-@media (max-width:780px){.deploy-steps{grid-template-columns:1fr}}
-
-/* ─────────────────────────────────────────────────────────────
    FOOTER
 ─────────────────────────────────────────────────────────────── */
 footer{
   background:var(--ink);color:var(--paper);
-  padding:50px 0 36px;font-size:13.5px;
+  padding:80px 0 50px;font-size:13.5px;
   border-top:1px solid #2a2620;
+  position:relative;overflow:hidden;
 }
-footer .shell{
+footer::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 30%,rgba(181,74,46,.18),transparent 55%);
+  pointer-events:none;
+}
+footer .shell{position:relative;z-index:2}
+.foot-grid{
+  display:grid;grid-template-columns:1.4fr 1fr;gap:60px;
+  align-items:end;
+  padding-bottom:40px;
+  border-bottom:1px solid #2a2620;
+  margin-bottom:30px;
+}
+.foot-mark{
+  font-family:var(--serif);
+  font-size:clamp(32px,5vw,52px);
+  font-weight:300;
+  letter-spacing:-.025em;
+  line-height:1.05;
+}
+.foot-mark em{font-style:italic;color:var(--terracotta)}
+.foot-mark .by{
+  display:block;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:#a8a294;
+  margin-top:18px;
+  font-weight:400;
+}
+.foot-mark .by strong{color:var(--paper);font-weight:500}
+.foot-meta{
+  font-size:14px;color:#a8a294;line-height:1.55;
+  font-style:italic;font-family:var(--serif);
+  font-weight:380;
+  font-variation-settings:"opsz" 60;
+}
+.foot-base{
   display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:20px;
-}
-footer .b{font-family:var(--serif);font-size:18px}
-footer .b i{font-style:italic;color:#a8a294}
-footer .credits{
+  flex-wrap:wrap;gap:16px;
   font-family:var(--mono);font-size:11px;letter-spacing:.12em;
   color:#8a8275;text-transform:uppercase;
+}
+@media (max-width:780px){
+  .foot-grid{grid-template-columns:1fr;gap:30px;align-items:start}
+  footer{padding:60px 0 40px}
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -759,7 +760,6 @@ section[id]{scroll-margin-top:90px}
     <a href="#sec-14">Case Studies</a>
     <a href="#sec-15">Roadmap</a>
   </div>
-  <a href="#deploy" class="nav-cta">DEPLOY →</a>
 </nav>
 
 <!-- ═══════════════════════════════════════════════════════════
@@ -1763,43 +1763,23 @@ graph = g.<span class="f">compile</span>(checkpointer=postgres)</pre>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════
-     DEPLOY CTA
-═══════════════════════════════════════════════════════════ -->
-<section class="deploy" id="deploy">
-  <div class="shell">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end">
-      <h2>Ship this page<br>to <em>Vercel</em><br>in 90 seconds.</h2>
-      <p>This entire handbook is one static <code style="font-family:var(--mono);font-size:14px;color:#e89d4c">index.html</code> file. No build step, no framework, no dependencies. Drop it on Vercel — or any static host — and it just works.</p>
-    </div>
-
-    <div class="deploy-steps">
-      <div class="dstep">
-        <div class="n">Step 01</div>
-        <h4>Create a folder.</h4>
-        <p>Place the <code style="color:#e89d4c">index.html</code> file inside a new directory. That's the entire project.</p>
-        <code>mkdir ai-handbook<br>mv index.html ai-handbook/</code>
-      </div>
-      <div class="dstep">
-        <div class="n">Step 02</div>
-        <h4>Push to GitHub.</h4>
-        <p>Initialize git and push to a new repository — public or private.</p>
-        <code>git init &amp;&amp; git add .<br>git commit -m "init"<br>git push origin main</code>
-      </div>
-      <div class="dstep">
-        <div class="n">Step 03</div>
-        <h4>Import on Vercel.</h4>
-        <p>vercel.com → New Project → Import the repo → click Deploy. Free tier, custom domain optional.</p>
-        <code>npx vercel --prod<br><span style="color:#a8a294"># or use the dashboard</span></code>
-      </div>
-    </div>
-  </div>
-</section>
-
 <footer>
   <div class="shell">
-    <div class="b">The Enterprise AI Architecture Handbook<i> · 2026 edition</i></div>
-    <div class="credits">By Tejeswar Reddy Tadi · AI Engineer · Accenture</div>
+    <div class="foot-grid">
+      <div class="foot-mark">
+        The Enterprise<br>
+        <em>AI Architecture</em><br>
+        Handbook.
+        <span class="by">Written by <strong>Tejeswar Reddy Tadi</strong> · AI Engineer · Accenture</span>
+      </div>
+      <div class="foot-meta">
+        Shared with the engineering community building production AI — six years of patterns, anti-patterns, and operational truth, distilled into one handbook.
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>2026 Edition · 16 Chapters · 14 Checklists</span>
+      <span>Made with care · for engineers, by an engineer</span>
+    </div>
   </div>
 </footer>
 
@@ -1808,7 +1788,7 @@ graph = g.<span class="f">compile</span>(checkpointer=postgres)</pre>
 const io = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
 },{threshold:.12});
-document.querySelectorAll('.chap, .toc, .deploy, .case, .topic, .tl-card, .checklist').forEach(el=>{
+document.querySelectorAll('.chap, .toc, .case, .topic, .tl-card, .checklist').forEach(el=>{
   el.classList.add('fade-up'); io.observe(el);
 });
 </script>
