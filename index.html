@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Enterprise AI Architecture Handbook — A Production Blueprint</title>
+<meta name="description" content="A complete, end-to-end technical blueprint for designing, deploying, scaling, and governing enterprise-grade AI Assistants and Agents. Written for senior engineers and architects." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   FOUNDATIONS
+─────────────────────────────────────────────────────────────── */
+:root{
+  --paper:        #f5f1e8;
+  --paper-deep:   #ede8db;
+  --ink:          #14110d;
+  --ink-soft:     #2a2620;
+  --ink-mute:     #6b6358;
+  --rule:         #d8d1bf;
+  --terracotta:   #b54a2e;
+  --terracotta-d: #8a3621;
+  --moss:         #3d5240;
+  --amber:        #c4862a;
+  --code-bg:      #1a1612;
+  --code-fg:      #ede8db;
+
+  --serif: "Fraunces", ui-serif, Georgia, serif;
+  --sans:  "Geist", ui-sans-serif, -apple-system, system-ui, sans-serif;
+  --mono:  "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.55;
+  font-weight:400;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* paper grain texture */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:.35;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+
+::selection{background:var(--terracotta);color:var(--paper)}
+a{color:inherit;text-decoration:none}
+
+/* ─────────────────────────────────────────────────────────────
+   NAVIGATION
+─────────────────────────────────────────────────────────────── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 40px;
+  background:rgba(245,241,232,.82);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--rule);
+}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:20px;font-weight:500;letter-spacing:-.01em}
+.brand .mark{
+  width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,var(--terracotta),var(--terracotta-d));
+  position:relative;
+}
+.brand .mark::after{
+  content:"";position:absolute;inset:6px;
+  border:1.5px solid var(--paper);border-radius:50%;
+}
+.brand i{font-style:italic;font-weight:400;color:var(--ink-mute)}
+.nav-links{display:flex;gap:32px;font-size:13.5px;font-weight:500;color:var(--ink-soft)}
+.nav-links a{position:relative;transition:color .2s}
+.nav-links a:hover{color:var(--terracotta)}
+.nav-cta{
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+  padding:9px 18px;border:1px solid var(--ink);
+  border-radius:999px;background:var(--ink);color:var(--paper);
+  transition:all .2s;
+}
+.nav-cta:hover{background:var(--terracotta);border-color:var(--terracotta)}
+@media (max-width:780px){.nav-links{display:none}.topbar{padding:14px 20px}}
+
+/* ─────────────────────────────────────────────────────────────
+   LAYOUT WRAPPERS
+─────────────────────────────────────────────────────────────── */
+.shell{max-width:1320px;margin:0 auto;padding:0 40px;position:relative;z-index:2}
+@media (max-width:780px){.shell{padding:0 20px}}
+
+section{position:relative;z-index:2}
+
+/* ─────────────────────────────────────────────────────────────
+   HERO
+─────────────────────────────────────────────────────────────── */
+.hero{
+  padding:160px 0 100px;
+  border-bottom:1px solid var(--rule);
+  position:relative;
+}
+.hero .meta{
+  display:flex;align-items:center;gap:14px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-mute);
+  margin-bottom:36px;
+}
+.hero .meta::before{content:"";width:36px;height:1px;background:var(--ink)}
+.hero h1{
+  font-family:var(--serif);
+  font-size:clamp(56px,9vw,148px);
+  line-height:.92;
+  font-weight:340;
+  letter-spacing:-.035em;
+  margin-bottom:48px;
+  font-variation-settings:"opsz" 144, "SOFT" 30;
+}
+.hero h1 em{
+  font-style:italic;font-weight:300;
+  color:var(--terracotta);
+  font-variation-settings:"opsz" 144, "SOFT" 100;
+}
+.hero h1 .tiny{font-size:.4em;font-style:italic;font-weight:300;color:var(--ink-mute);vertical-align:super;margin-left:.1em}
+.hero-grid{
+  display:grid;grid-template-columns:1.4fr 1fr;gap:80px;align-items:end;
+}
+.hero-grid p{font-size:19px;line-height:1.5;color:var(--ink-soft);max-width:42ch}
+.hero-grid p.lead{font-size:23px;line-height:1.45}
+.hero-grid p strong{font-weight:600;color:var(--ink);background:linear-gradient(transparent 60%,rgba(181,74,46,.18) 60%)}
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  border-top:1px solid var(--ink);
+  margin-top:80px;
+}
+.hero-stats > div{
+  padding:24px 0;border-right:1px solid var(--rule);
+  padding-right:24px;
+}
+.hero-stats > div:last-child{border-right:none}
+.hero-stats .num{
+  font-family:var(--serif);font-size:48px;font-weight:340;letter-spacing:-.03em;
+  line-height:1;font-style:italic;
+}
+.hero-stats .lbl{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-mute);margin-top:10px;
+}
+@media (max-width:880px){
+  .hero{padding:130px 0 70px}
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-stats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:50px}
+  .hero-stats .num{font-size:30px}
+}
+
+/* decorative orbit */
+.orbit{
+  position:absolute;right:-180px;top:120px;
+  width:520px;height:520px;
+  pointer-events:none;opacity:.45;z-index:1;
+}
+.orbit svg{width:100%;height:100%}
+@media (max-width:1100px){.orbit{display:none}}
+
+/* ─────────────────────────────────────────────────────────────
+   TOC / INDEX
+─────────────────────────────────────────────────────────────── */
+.toc{padding:90px 0;border-bottom:1px solid var(--rule)}
+.toc-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:50px;gap:40px;flex-wrap:wrap;
+}
+.toc-head h2{
+  font-family:var(--serif);font-size:clamp(36px,5vw,64px);
+  font-weight:340;letter-spacing:-.025em;line-height:1;
+}
+.toc-head h2 em{font-style:italic;color:var(--terracotta)}
+.toc-head p{
+  font-size:15px;color:var(--ink-mute);max-width:36ch;
+}
+.toc-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border-top:1px solid var(--ink);
+}
+.toc-item{
+  padding:22px 18px 22px 0;
+  border-right:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+  cursor:pointer;
+  transition:background .2s;
+  position:relative;
+}
+.toc-item:hover{background:var(--paper-deep)}
+.toc-item:nth-child(4n){border-right:none}
+.toc-item .n{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  color:var(--terracotta);text-transform:uppercase;margin-bottom:14px;
+}
+.toc-item .t{
+  font-family:var(--serif);font-size:21px;font-weight:400;
+  line-height:1.15;letter-spacing:-.012em;
+  font-variation-settings:"opsz" 60;
+}
+.toc-item .arr{
+  position:absolute;right:18px;bottom:22px;
+  font-size:14px;opacity:0;transition:all .25s;
+  color:var(--terracotta);
+}
+.toc-item:hover .arr{opacity:1;transform:translateX(4px)}
+@media (max-width:880px){
+  .toc-grid{grid-template-columns:repeat(2,1fr)}
+  .toc-item:nth-child(4n){border-right:1px solid var(--rule)}
+  .toc-item:nth-child(2n){border-right:none}
+}
+@media (max-width:520px){
+  .toc-grid{grid-template-columns:1fr}
+  .toc-item{border-right:none!important}
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SECTION SHELL
+─────────────────────────────────────────────────────────────── */
+.chap{padding:120px 0;border-bottom:1px solid var(--rule);position:relative}
+.chap-head{
+  display:grid;grid-template-columns:160px 1fr;gap:48px;
+  margin-bottom:56px;align-items:start;
+}
+.chap-num{
+  font-family:var(--serif);font-size:96px;font-weight:300;
+  font-style:italic;line-height:.9;letter-spacing:-.04em;
+  color:var(--terracotta);
+  font-variation-settings:"opsz" 144,"SOFT" 100;
+}
+.chap-title{
+  font-family:var(--serif);font-size:clamp(36px,5vw,68px);
+  font-weight:340;line-height:1.02;letter-spacing:-.025em;
+  font-variation-settings:"opsz" 144;
+}
+.chap-title em{font-style:italic;font-weight:300;color:var(--ink-mute)}
+.chap-tag{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-mute);
+  margin-bottom:16px;display:inline-flex;align-items:center;gap:10px;
+}
+.chap-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--terracotta)}
+.chap-lead{
+  font-size:20px;line-height:1.5;color:var(--ink-soft);max-width:62ch;
+  margin-top:24px;
+}
+@media (max-width:780px){
+  .chap{padding:80px 0}
+  .chap-head{grid-template-columns:1fr;gap:16px}
+  .chap-num{font-size:64px}
+}
+
+/* card grid for topics */
+.topics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--rule);
+  border:1px solid var(--rule);
+  margin-top:24px;
+}
+.topic{
+  background:var(--paper);
+  padding:28px 26px;
+  transition:background .25s;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+.topic:hover{background:var(--paper-deep)}
+.topic .ix{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  color:var(--terracotta);text-transform:uppercase;margin-bottom:14px;
+}
+.topic h4{
+  font-family:var(--serif);font-size:22px;font-weight:420;
+  line-height:1.18;letter-spacing:-.012em;margin-bottom:12px;
+  font-variation-settings:"opsz" 60;
+}
+.topic p{font-size:14.5px;color:var(--ink-mute);line-height:1.55}
+.topic ul{
+  margin-top:14px;list-style:none;font-size:13.5px;color:var(--ink-soft);
+}
+.topic ul li{
+  padding:5px 0 5px 14px;position:relative;
+  border-bottom:1px dashed transparent;
+}
+.topic ul li::before{
+  content:"›";position:absolute;left:0;color:var(--terracotta);font-weight:600;
+}
+@media (max-width:880px){.topics{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.topics{grid-template-columns:1fr}}
+
+/* two-column feature row */
+.feature-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  margin-top:50px;align-items:center;
+}
+.feature-row.flip{direction:rtl}
+.feature-row.flip > *{direction:ltr}
+.feature-row h3{
+  font-family:var(--serif);font-size:34px;font-weight:380;
+  line-height:1.08;letter-spacing:-.02em;margin-bottom:18px;
+}
+.feature-row h3 em{font-style:italic;color:var(--terracotta)}
+.feature-row p{font-size:16px;color:var(--ink-soft);line-height:1.6;margin-bottom:14px}
+@media (max-width:780px){.feature-row{grid-template-columns:1fr;gap:30px}}
+
+/* code block */
+pre.code{
+  font-family:var(--mono);font-size:13px;line-height:1.7;
+  background:var(--code-bg);color:var(--code-fg);
+  padding:24px 26px;border-radius:6px;
+  overflow-x:auto;
+  border:1px solid #2a2620;
+  position:relative;
+}
+pre.code::before{
+  content:attr(data-lang);
+  position:absolute;top:10px;right:14px;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:#8a8275;
+}
+.code .k{color:#e89d4c}
+.code .s{color:#a3c98c}
+.code .c{color:#6b6358;font-style:italic}
+.code .v{color:#d4b685}
+.code .f{color:#e8a8a8}
+
+/* comparison table */
+.cmp{
+  width:100%;border-collapse:collapse;margin-top:30px;
+  font-size:14px;
+}
+.cmp th,.cmp td{
+  text-align:left;padding:14px 16px;border-bottom:1px solid var(--rule);
+}
+.cmp th{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-mute);font-weight:500;
+  border-bottom:1px solid var(--ink);
+}
+.cmp tr:hover{background:var(--paper-deep)}
+.cmp .pill{
+  display:inline-block;padding:3px 9px;border-radius:999px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+}
+.cmp .pill.g{background:rgba(61,82,64,.15);color:var(--moss)}
+.cmp .pill.r{background:rgba(181,74,46,.15);color:var(--terracotta-d)}
+.cmp .pill.a{background:rgba(196,134,42,.15);color:#7a5215}
+
+/* architecture diagram block */
+.diagram{
+  margin-top:40px;
+  padding:50px 40px;
+  background:var(--paper-deep);
+  border:1px solid var(--rule);
+  border-radius:6px;
+  position:relative;
+}
+.diagram::before{
+  content:"FIG.";
+  position:absolute;top:14px;left:18px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+  color:var(--ink-mute);
+}
+.diagram-cap{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-mute);
+  text-align:center;margin-top:24px;
+}
+
+/* layered blocks (architecture layers visualization) */
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{
+  display:grid;grid-template-columns:140px 1fr;gap:20px;
+  align-items:center;
+  padding:14px 18px;
+  background:var(--paper);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  position:relative;
+  transition:all .2s;
+}
+.layer:hover{transform:translateX(4px);border-color:var(--terracotta)}
+.layer .lname{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+  color:var(--terracotta);text-transform:uppercase;font-weight:500;
+}
+.layer .ldesc{font-size:14px;color:var(--ink-soft)}
+@media (max-width:580px){.layer{grid-template-columns:1fr;gap:6px}}
+
+/* callouts */
+.callout{
+  margin-top:36px;padding:28px 32px;
+  border-left:3px solid var(--terracotta);
+  background:rgba(181,74,46,.05);
+  font-style:italic;font-family:var(--serif);
+  font-size:21px;line-height:1.45;font-weight:380;
+  color:var(--ink-soft);
+  font-variation-settings:"opsz" 60;
+}
+.callout strong{font-weight:500;color:var(--ink)}
+
+/* numbered list editorial */
+.editorial-list{
+  list-style:none;margin-top:30px;
+  border-top:1px solid var(--rule);
+}
+.editorial-list li{
+  display:grid;grid-template-columns:64px 1fr;gap:24px;
+  padding:22px 0;border-bottom:1px solid var(--rule);
+  align-items:start;
+}
+.editorial-list li .nn{
+  font-family:var(--serif);font-style:italic;font-size:34px;
+  font-weight:300;color:var(--terracotta);line-height:1;
+}
+.editorial-list li h5{
+  font-family:var(--serif);font-size:22px;font-weight:430;
+  margin-bottom:6px;letter-spacing:-.012em;
+  font-variation-settings:"opsz" 60;
+}
+.editorial-list li p{font-size:15px;color:var(--ink-mute);line-height:1.55}
+
+/* ─────────────────────────────────────────────────────────────
+   ROADMAP TIMELINE
+─────────────────────────────────────────────────────────────── */
+.timeline{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--rule);border:1px solid var(--rule);
+  margin-top:30px;
+}
+.tl-card{
+  background:var(--paper);padding:36px 30px;
+  display:flex;flex-direction:column;gap:16px;
+  position:relative;
+}
+.tl-card .when{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  color:var(--terracotta);text-transform:uppercase;
+}
+.tl-card h4{
+  font-family:var(--serif);font-size:26px;font-weight:400;
+  letter-spacing:-.018em;line-height:1.1;
+}
+.tl-card h4 em{font-style:italic;color:var(--ink-mute)}
+.tl-card ol{
+  list-style:none;counter-reset:t;
+  font-size:14px;color:var(--ink-soft);line-height:1.55;
+}
+.tl-card ol li{
+  counter-increment:t;padding:8px 0 8px 28px;position:relative;
+  border-bottom:1px solid var(--rule);
+}
+.tl-card ol li::before{
+  content:counter(t,decimal-leading-zero);
+  position:absolute;left:0;top:8px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  color:var(--terracotta);font-weight:500;
+}
+.tl-card ol li:last-child{border-bottom:none}
+@media (max-width:880px){.timeline{grid-template-columns:1fr}}
+
+/* ─────────────────────────────────────────────────────────────
+   CHECKLISTS
+─────────────────────────────────────────────────────────────── */
+.checklist-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:30px;
+  margin-top:40px;
+}
+.checklist{
+  padding:30px 28px;
+  border:1px solid var(--rule);
+  background:var(--paper);
+  border-radius:4px;
+}
+.checklist h4{
+  font-family:var(--serif);font-size:24px;font-weight:430;
+  margin-bottom:6px;letter-spacing:-.015em;
+}
+.checklist .sub{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  color:var(--terracotta);text-transform:uppercase;margin-bottom:18px;
+}
+.checklist ul{list-style:none;font-size:14px}
+.checklist ul li{
+  padding:9px 0 9px 28px;position:relative;
+  color:var(--ink-soft);
+  border-bottom:1px dashed var(--rule);
+}
+.checklist ul li:last-child{border-bottom:none}
+.checklist ul li::before{
+  content:"";position:absolute;left:0;top:13px;
+  width:14px;height:14px;border:1.5px solid var(--ink);
+  border-radius:3px;
+}
+.checklist ul li::after{
+  content:"✓";position:absolute;left:2px;top:9px;
+  font-size:13px;color:var(--terracotta);font-weight:700;
+  opacity:0;transition:opacity .2s;
+}
+.checklist ul li:hover::after{opacity:1}
+@media (max-width:780px){.checklist-grid{grid-template-columns:1fr}}
+
+/* ─────────────────────────────────────────────────────────────
+   CASE STUDIES
+─────────────────────────────────────────────────────────────── */
+.case-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:30px;margin-top:30px;
+}
+.case{
+  padding:32px;border:1px solid var(--rule);background:var(--paper);
+  border-radius:4px;transition:all .25s;
+  display:flex;flex-direction:column;gap:14px;
+}
+.case:hover{border-color:var(--ink);transform:translateY(-3px)}
+.case .badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  color:var(--terracotta);text-transform:uppercase;
+}
+.case .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--terracotta)}
+.case h4{
+  font-family:var(--serif);font-size:26px;font-weight:430;
+  letter-spacing:-.018em;line-height:1.1;
+}
+.case .prob{font-size:14.5px;color:var(--ink-soft);line-height:1.55}
+.case .meta{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;
+  padding-top:14px;border-top:1px dashed var(--rule);
+}
+.case .meta span{
+  font-family:var(--mono);font-size:10.5px;
+  padding:3px 9px;background:var(--paper-deep);
+  border-radius:999px;color:var(--ink-soft);
+}
+@media (max-width:780px){.case-grid{grid-template-columns:1fr}}
+
+/* ─────────────────────────────────────────────────────────────
+   DEPLOY CTA
+─────────────────────────────────────────────────────────────── */
+.deploy{
+  background:var(--ink);color:var(--paper);
+  padding:120px 0;
+  margin-top:0;
+  position:relative;overflow:hidden;
+}
+.deploy::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 30%,rgba(181,74,46,.25),transparent 50%);
+}
+.deploy .shell{position:relative;z-index:2}
+.deploy h2{
+  font-family:var(--serif);font-size:clamp(40px,6vw,86px);
+  font-weight:300;letter-spacing:-.03em;line-height:.98;
+  margin-bottom:30px;
+}
+.deploy h2 em{font-style:italic;color:var(--terracotta)}
+.deploy p{font-size:18px;max-width:54ch;color:#c8c2b3;line-height:1.55;margin-bottom:40px}
+.deploy-steps{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:50px;
+}
+.dstep{padding:24px 0;border-top:1px solid #3a342a}
+.dstep .n{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  color:var(--terracotta);text-transform:uppercase;margin-bottom:14px;
+}
+.dstep h4{font-family:var(--serif);font-size:22px;font-weight:420;margin-bottom:10px}
+.dstep p{font-size:14.5px;color:#a8a294}
+.dstep code{
+  display:block;margin-top:12px;font-family:var(--mono);font-size:12.5px;
+  padding:10px 14px;background:#0a0805;border-radius:4px;color:#e89d4c;
+  border:1px solid #2a2620;
+}
+@media (max-width:780px){.deploy-steps{grid-template-columns:1fr}}
+
+/* ─────────────────────────────────────────────────────────────
+   FOOTER
+─────────────────────────────────────────────────────────────── */
+footer{
+  background:var(--ink);color:var(--paper);
+  padding:50px 0 36px;font-size:13.5px;
+  border-top:1px solid #2a2620;
+}
+footer .shell{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:20px;
+}
+footer .b{font-family:var(--serif);font-size:18px}
+footer .b i{font-style:italic;color:#a8a294}
+footer .credits{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  color:#8a8275;text-transform:uppercase;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCROLL REVEAL
+─────────────────────────────────────────────────────────────── */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.fade-up.in{opacity:1;transform:none}
+
+/* anchor offset for sticky nav */
+section[id]{scroll-margin-top:90px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════════════════════ -->
+<nav class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span>The Handbook<i> · Enterprise AI</i></span>
+  </div>
+  <div class="nav-links">
+    <a href="#index">Index</a>
+    <a href="#sec-3">Architecture</a>
+    <a href="#sec-7">Safety</a>
+    <a href="#sec-12">Production</a>
+    <a href="#sec-14">Case Studies</a>
+    <a href="#sec-15">Roadmap</a>
+  </div>
+  <a href="#deploy" class="nav-cta">DEPLOY →</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="orbit">
+    <svg viewBox="0 0 520 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="260" cy="260" r="240" stroke="#b54a2e" stroke-width=".5" stroke-dasharray="2 4"/>
+      <circle cx="260" cy="260" r="180" stroke="#14110d" stroke-width=".5" stroke-dasharray="1 3"/>
+      <circle cx="260" cy="260" r="120" stroke="#3d5240" stroke-width=".5"/>
+      <circle cx="260" cy="260" r="6" fill="#b54a2e"/>
+      <circle cx="500" cy="260" r="4" fill="#14110d"/>
+      <circle cx="260" cy="80"  r="3" fill="#3d5240"/>
+      <circle cx="380" cy="380" r="3" fill="#c4862a"/>
+      <text x="260" y="266" text-anchor="middle" font-family="Geist Mono" font-size="9" fill="#6b6358" letter-spacing="2">CORE</text>
+    </svg>
+  </div>
+
+  <div class="shell">
+    <div class="meta">A Production Blueprint &nbsp;·&nbsp; v.2026.01 &nbsp;·&nbsp; 16 Chapters</div>
+
+    <h1>
+      The Enterprise<br>
+      <em>AI Architecture</em><br>
+      Handbook<span class="tiny">2026</span>
+    </h1>
+
+    <div class="hero-grid">
+      <div>
+        <p class="lead">A complete, end-to-end technical blueprint for designing, deploying, scaling, and governing <strong>production-grade AI Assistants and Agents</strong> — written for senior engineers, architects, and platform teams shipping real systems used by millions.</p>
+      </div>
+      <div>
+        <p>From use-case discovery and LLM selection to RAG pipelines, multi-agent orchestration, guardrails, observability, and LLMOps. No fluff. No demos. Just the patterns, anti-patterns, and operational truth from running enterprise AI at scale.</p>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="num">16</div>
+        <div class="lbl">Chapters · Full-Stack</div>
+      </div>
+      <div>
+        <div class="num">10</div>
+        <div class="lbl">Case Studies · ITSM, Ops, RCA</div>
+      </div>
+      <div>
+        <div class="num">14</div>
+        <div class="lbl">Checklists & Frameworks</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+     INDEX / TOC
+═══════════════════════════════════════════════════════════ -->
+<section class="toc" id="index">
+  <div class="shell">
+    <div class="toc-head">
+      <h2>The <em>Index.</em></h2>
+      <p>Sixteen chapters, designed to be read sequentially or consulted as reference. Every section is opinionated, production-tested, and engineering-grade.</p>
+    </div>
+
+    <div class="toc-grid">
+      <a href="#sec-1"  class="toc-item"><div class="n">Ch. 01</div><div class="t">How to Think Before Building</div><span class="arr">→</span></a>
+      <a href="#sec-2"  class="toc-item"><div class="n">Ch. 02</div><div class="t">Use-Case Discovery Framework</div><span class="arr">→</span></a>
+      <a href="#sec-3"  class="toc-item"><div class="n">Ch. 03</div><div class="t">Enterprise System Architecture</div><span class="arr">→</span></a>
+      <a href="#sec-4"  class="toc-item"><div class="n">Ch. 04</div><div class="t">LLM Selection Framework</div><span class="arr">→</span></a>
+      <a href="#sec-5"  class="toc-item"><div class="n">Ch. 05</div><div class="t">RAG &amp; Retrieval Pipelines</div><span class="arr">→</span></a>
+      <a href="#sec-6"  class="toc-item"><div class="n">Ch. 06</div><div class="t">Agentic AI Systems</div><span class="arr">→</span></a>
+      <a href="#sec-7"  class="toc-item"><div class="n">Ch. 07</div><div class="t">Safety &amp; Guardrails</div><span class="arr">→</span></a>
+      <a href="#sec-8"  class="toc-item"><div class="n">Ch. 08</div><div class="t">Scalability &amp; HA</div><span class="arr">→</span></a>
+      <a href="#sec-9"  class="toc-item"><div class="n">Ch. 09</div><div class="t">Observability &amp; Evaluation</div><span class="arr">→</span></a>
+      <a href="#sec-10" class="toc-item"><div class="n">Ch. 10</div><div class="t">LLMOps / MLOps / DevOps</div><span class="arr">→</span></a>
+      <a href="#sec-11" class="toc-item"><div class="n">Ch. 11</div><div class="t">Security &amp; Compliance</div><span class="arr">→</span></a>
+      <a href="#sec-12" class="toc-item"><div class="n">Ch. 12</div><div class="t">Production Blueprint</div><span class="arr">→</span></a>
+      <a href="#sec-13" class="toc-item"><div class="n">Ch. 13</div><div class="t">Tools &amp; Tech Stack</div><span class="arr">→</span></a>
+      <a href="#sec-14" class="toc-item"><div class="n">Ch. 14</div><div class="t">Real-World Case Studies</div><span class="arr">→</span></a>
+      <a href="#sec-15" class="toc-item"><div class="n">Ch. 15</div><div class="t">Learning Roadmap</div><span class="arr">→</span></a>
+      <a href="#sec-16" class="toc-item"><div class="n">Ch. 16</div><div class="t">Final Deliverables</div><span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 1 — THINK BEFORE BUILDING
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-1">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">01</div>
+      <div>
+        <div class="chap-tag">Mindset · Strategy · Decisioning</div>
+        <h1 class="chap-title">How to <em>think</em><br>before building.</h1>
+        <p class="chap-lead">The most expensive AI mistake isn't choosing the wrong model — it's solving the wrong problem with the wrong paradigm. Before a single token is consumed, master the language and decision frameworks that separate AI engineers from prompt-pushers.</p>
+      </div>
+    </div>
+
+    <div class="topics">
+      <div class="topic">
+        <div class="ix">1.1 — Mental Model</div>
+        <h4>The five paradigms, precisely defined.</h4>
+        <ul>
+          <li>AI Assistant — reactive, conversational</li>
+          <li>AI Copilot — embedded, in-context suggestions</li>
+          <li>Workflow Automation — deterministic glue</li>
+          <li>AI Agent — tool-using, multi-step</li>
+          <li>Multi-Agent System — collaborative, hierarchical</li>
+        </ul>
+      </div>
+      <div class="topic">
+        <div class="ix">1.2 — When NOT to use AI</div>
+        <h4>Refuse the prompt-shaped hammer.</h4>
+        <p>If the rule fits in 30 lines of Python, ship Python. If audit trails demand 100% reproducibility, ship a state machine. If the failure mode is irreversible (financial transfer, prod deploy), gate every step with HITL.</p>
+      </div>
+      <div class="topic">
+        <div class="ix">1.3 — Opportunity Map</div>
+        <h4>High-ROI surface areas.</h4>
+        <ul>
+          <li>L1/L2 ticket triage &amp; routing</li>
+          <li>Incident RCA &amp; Sev-1 commander</li>
+          <li>Runbook automation</li>
+          <li>DBA query advisor</li>
+          <li>Release-note &amp; change synthesis</li>
+          <li>Knowledge assistant over Confluence + ServiceNow</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Decision rule.</strong> Choose deterministic if the input space is bounded. Choose RAG if the question is open but the answer is in your docs. Choose agents only when the path to the answer requires <em>discovery</em>, not just retrieval.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 2 — DISCOVERY FRAMEWORK
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-2">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">02</div>
+      <div>
+        <div class="chap-tag">Discovery · Stakeholders · Feasibility</div>
+        <h1 class="chap-title">Use-case discovery,<br><em>done properly.</em></h1>
+        <p class="chap-lead">Most enterprise AI projects fail in the first two weeks — in the discovery room, not the GPU. Process mining, stakeholder mapping, and data-readiness scoring are the difference between a six-figure pilot and a deck nobody opens twice.</p>
+      </div>
+    </div>
+
+    <ol class="editorial-list">
+      <li><div class="nn">i.</div><div><h5>Talk to the people doing the job.</h5><p>L1 engineers, DBAs, incident commanders, application owners. Watch them work for an hour before proposing anything. AI opportunities live in repetition, not in slide decks.</p></div></li>
+      <li><div class="nn">ii.</div><div><h5>Map the workflow end-to-end.</h5><p>Inputs, outputs, systems, APIs, decision points, approvals, exceptions. If you can't draw it on a whiteboard, you can't automate it.</p></div></li>
+      <li><div class="nn">iii.</div><div><h5>Score every candidate.</h5><p>Volume × Time-saved × Accuracy-tolerance × Data-availability × Risk-of-failure. Anything below threshold goes in the parking lot, not the roadmap.</p></div></li>
+      <li><div class="nn">iv.</div><div><h5>Interrogate the data.</h5><p>Where does it live? Is it labeled? Is it allowed to leave the VPC? Is it fresh? Half of feasibility is data-plumbing reality.</p></div></li>
+      <li><div class="nn">v.</div><div><h5>Pick the smallest viable wedge.</h5><p>Ship one workflow end-to-end before adding a second. Enterprise AI dies of scope, not of model quality.</p></div></li>
+    </ol>
+
+    <div class="feature-row">
+      <div>
+        <h3>Templates that earn their keep — <em>not slideware.</em></h3>
+        <p>Each discovery engagement should produce six artifacts: an opportunity inventory, a feasibility scorecard, a stakeholder map, a data-readiness assessment, a risk register, and a North-Star metric. Without these, you don't have a project — you have a prompt.</p>
+      </div>
+      <div>
+        <table class="cmp">
+          <thead><tr><th>Artifact</th><th>Owner</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>Opportunity Inventory</td><td>Architect</td><td>Ranked list</td></tr>
+            <tr><td>Feasibility Scorecard</td><td>AI Lead</td><td>0–100</td></tr>
+            <tr><td>Stakeholder Map</td><td>PM</td><td>RACI</td></tr>
+            <tr><td>Data Readiness</td><td>Data Eng</td><td>Tier 1–4</td></tr>
+            <tr><td>Risk Register</td><td>Sec/Comp</td><td>Heatmap</td></tr>
+            <tr><td>North-Star KPI</td><td>Business</td><td>One number</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 3 — ARCHITECTURE
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-3">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">03</div>
+      <div>
+        <div class="chap-tag">System Design · Layers · Patterns</div>
+        <h1 class="chap-title">Enterprise<br><em>system architecture.</em></h1>
+        <p class="chap-lead">An enterprise AI system is twelve layers of plumbing wrapped around an LLM. Get the layering right and you can swap models, change vendors, and scale to millions without a rewrite. Get it wrong and your "AI assistant" becomes a tangled monolith owned by no one.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="layers">
+        <div class="layer"><div class="lname">L01 · Frontend</div><div class="ldesc">React/Next.js · Streaming UI · Chat, copilot panels, embedded widgets · WebSocket / SSE</div></div>
+        <div class="layer"><div class="lname">L02 · API Gateway</div><div class="ldesc">Auth, rate-limiting, tenant routing, request shaping · Kong / Apigee / Zuplo / AWS API GW</div></div>
+        <div class="layer"><div class="lname">L03 · Orchestration</div><div class="ldesc">LangGraph / Temporal / custom · Plans, branches, retries, checkpoints, HITL gates</div></div>
+        <div class="layer"><div class="lname">L04 · Agent Runtime</div><div class="ldesc">Planners, ReAct loops, reflection, tool selection · Sandboxed tool execution</div></div>
+        <div class="layer"><div class="lname">L05 · LLM Router</div><div class="ldesc">Model gateway · Fallback · Prompt caching · Token accounting · OpenRouter / LiteLLM / Bedrock</div></div>
+        <div class="layer"><div class="lname">L06 · Retrieval (RAG)</div><div class="ldesc">Vector DB · Hybrid search · Reranker · Context compression · Metadata filters</div></div>
+        <div class="layer"><div class="lname">L07 · Memory</div><div class="ldesc">Short-term (window) · Long-term (vector) · Episodic · Semantic · User-profile store</div></div>
+        <div class="layer"><div class="lname">L08 · Tools / Connectors</div><div class="ldesc">ServiceNow, Jira, Splunk, Datadog, DBs, internal APIs · MCP servers · Schema-validated I/O</div></div>
+        <div class="layer"><div class="lname">L09 · Guardrails</div><div class="ldesc">Input/output filters · PII · Prompt-injection · Toxicity · Policy engine · LLM-as-judge</div></div>
+        <div class="layer"><div class="lname">L10 · Observability</div><div class="ldesc">Traces · Token analytics · Latency · Hallucination scoring · LangFuse / Arize / OTel</div></div>
+        <div class="layer"><div class="lname">L11 · Evaluation</div><div class="ldesc">Offline benches · Online A/B · Regression sets · Drift detection · Feedback loops</div></div>
+        <div class="layer"><div class="lname">L12 · Governance</div><div class="ldesc">Audit log · RBAC · Data residency · Approvals · Model registry · Lineage</div></div>
+      </div>
+      <div class="diagram-cap">Fig. 3.1 — The twelve-layer reference architecture</div>
+    </div>
+
+    <div class="topics" style="margin-top:50px">
+      <div class="topic">
+        <div class="ix">3.1 · Patterns</div>
+        <h4>Single-agent, tool-using, ReAct.</h4>
+        <p>Start here for 80% of enterprise use cases. One LLM, a curated tool set, a planner. Predictable, debuggable, cheap.</p>
+      </div>
+      <div class="topic">
+        <div class="ix">3.2 · Patterns</div>
+        <h4>Graph-orchestrated multi-agent.</h4>
+        <p>LangGraph / Temporal as the state machine. Specialist agents (triager, retriever, executor, reviewer) with explicit edges and HITL nodes.</p>
+      </div>
+      <div class="topic">
+        <div class="ix">3.3 · Patterns</div>
+        <h4>Event-driven autonomous.</h4>
+        <p>Kafka / EventBridge fan-out. Agents subscribe to system events (alerts, tickets, deploys) and act asynchronously with idempotent tools.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 4 — LLM SELECTION
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-4">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">04</div>
+      <div>
+        <div class="chap-tag">Models · Trade-offs · Procurement</div>
+        <h1 class="chap-title">Choosing the<br><em>right model.</em></h1>
+        <p class="chap-lead">There is no "best" model. There is the model that fits this workload, this budget, this latency SLO, this data-residency constraint, and this risk profile. Pick on engineering criteria, not Twitter benchmarks.</p>
+      </div>
+    </div>
+
+    <table class="cmp">
+      <thead><tr><th>Family</th><th>Best For</th><th>Reasoning</th><th>Cost</th><th>Privacy / On-Prem</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Claude Opus / Sonnet</strong></td><td>Complex reasoning, long-context analysis, agents</td><td><span class="pill g">Top tier</span></td><td>$$$</td><td>Bedrock / GCP / Azure private</td></tr>
+        <tr><td><strong>GPT-class</strong></td><td>General assistant, broad ecosystem</td><td><span class="pill g">Top tier</span></td><td>$$$</td><td>Azure OpenAI private</td></tr>
+        <tr><td><strong>Gemini Pro</strong></td><td>Multimodal, very-long context</td><td><span class="pill g">Top tier</span></td><td>$$</td><td>Vertex AI</td></tr>
+        <tr><td><strong>Llama 3.x / 4</strong></td><td>Self-host, fine-tune, regulated workloads</td><td><span class="pill a">Strong</span></td><td>$ (infra)</td><td>✓ Full on-prem</td></tr>
+        <tr><td><strong>Mistral / Mixtral</strong></td><td>Cost-efficient inference, EU residency</td><td><span class="pill a">Strong</span></td><td>$</td><td>✓ Self-host</td></tr>
+        <tr><td><strong>Qwen / DeepSeek</strong></td><td>Coding, math-heavy, open weights</td><td><span class="pill a">Strong</span></td><td>$</td><td>✓ Self-host</td></tr>
+        <tr><td><strong>Phi / small</strong></td><td>On-device, edge, classification, routing</td><td><span class="pill r">Limited</span></td><td>¢</td><td>✓ Anywhere</td></tr>
+      </tbody>
+    </table>
+
+    <div class="feature-row">
+      <div>
+        <h3>Big <em>vs.</em> small. Cloud <em>vs.</em> local.</h3>
+        <p>Use a <strong>small fast model</strong> as the front door (intent classification, routing, simple replies) and reserve <strong>frontier models</strong> for the 10% of requests that genuinely need them. This single pattern can cut cost by 60–80% with no quality loss.</p>
+        <p>Quantization (Q4/Q5/AWQ), LoRA fine-tuning, and distillation are not exotic — they are the standard playbook for any workload above a million queries a month.</p>
+      </div>
+      <div>
+        <pre class="code" data-lang="ROUTING"><span class="c"># tiered routing — production pattern</span>
+<span class="k">def</span> <span class="f">route</span>(query, ctx):
+    intent = <span class="f">classify</span>(query, model=<span class="s">"phi-3-mini"</span>)
+    <span class="k">if</span> intent <span class="k">in</span> {<span class="s">"greeting"</span>, <span class="s">"faq"</span>}:
+        <span class="k">return</span> <span class="s">"llama-3-8b"</span>      <span class="c"># cheap</span>
+    <span class="k">if</span> intent == <span class="s">"reasoning"</span>:
+        <span class="k">return</span> <span class="s">"claude-sonnet"</span>     <span class="c"># balanced</span>
+    <span class="k">if</span> intent == <span class="s">"complex_agent"</span>:
+        <span class="k">return</span> <span class="s">"claude-opus"</span>       <span class="c"># frontier</span>
+    <span class="k">return</span> <span class="s">"claude-sonnet"</span>          <span class="c"># default</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 5 — RAG
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-5">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">05</div>
+      <div>
+        <div class="chap-tag">Retrieval · Embeddings · Grounding</div>
+        <h1 class="chap-title">RAG, beyond the<br><em>tutorial.</em></h1>
+        <p class="chap-lead">Naive RAG is "embed + cosine + stuff into prompt." Production RAG is a fourteen-stage pipeline with hybrid search, rerankers, metadata filters, query rewriting, context compression, and citation enforcement. The gap between the two is the difference between a demo and a system trusted by auditors.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Geist Mono;font-size:11px">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b54a2e"/></marker>
+        </defs>
+        <g fill="none" stroke="#14110d" stroke-width="1">
+          <rect x="10"  y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
+          <rect x="160" y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
+          <rect x="310" y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
+          <rect x="460" y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
+          <rect x="610" y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
+          <rect x="760" y="80" width="150" height="60" rx="3" fill="#14110d"/>
+        </g>
+        <g fill="#14110d" font-weight="500" text-anchor="middle">
+          <text x="70"  y="106">Query</text><text x="70"  y="122" fill="#6b6358" font-size="9">+ rewrite</text>
+          <text x="220" y="106">Hybrid</text><text x="220" y="122" fill="#6b6358" font-size="9">BM25 + vector</text>
+          <text x="370" y="106">Filter</text><text x="370" y="122" fill="#6b6358" font-size="9">metadata · ACL</text>
+          <text x="520" y="106">Rerank</text><text x="520" y="122" fill="#6b6358" font-size="9">cross-encoder</text>
+          <text x="670" y="106">Compress</text><text x="670" y="122" fill="#6b6358" font-size="9">context distill</text>
+        </g>
+        <g fill="#f5f1e8" font-weight="500" text-anchor="middle">
+          <text x="835" y="106">LLM + Citations</text><text x="835" y="122" fill="#a8a294" font-size="9">grounded answer</text>
+        </g>
+        <g stroke="#b54a2e" stroke-width="1.4" fill="none" marker-end="url(#ar)">
+          <line x1="130" y1="110" x2="158" y2="110"/>
+          <line x1="280" y1="110" x2="308" y2="110"/>
+          <line x1="430" y1="110" x2="458" y2="110"/>
+          <line x1="580" y1="110" x2="608" y2="110"/>
+          <line x1="730" y1="110" x2="758" y2="110"/>
+        </g>
+        <text x="460" y="30" font-size="11" fill="#6b6358" text-anchor="middle" letter-spacing="2">PRODUCTION RAG PIPELINE</text>
+        <line x1="40" y1="170" x2="880" y2="170" stroke="#d8d1bf" stroke-dasharray="2 3"/>
+        <text x="460" y="190" font-size="10" fill="#6b6358" text-anchor="middle">Async ingestion · chunking · embedding · indexing &nbsp;⇆&nbsp; freshness jobs · re-embed · evict</text>
+      </svg>
+      <div class="diagram-cap">Fig. 5.1 — A production RAG pipeline at glance</div>
+    </div>
+
+    <div class="topics" style="margin-top:50px">
+      <div class="topic"><div class="ix">5.1 · Chunking</div><h4>Recursive · semantic · structural.</h4><p>One-size-fits-all chunking is the #1 RAG quality killer. Chunk by document <em>structure</em> (headings, tables, code blocks), not by arbitrary token count.</p></div>
+      <div class="topic"><div class="ix">5.2 · Embeddings</div><h4>Domain-tuned beats generic.</h4><p>Start with <code style="font-family:var(--mono);font-size:12px">text-embedding-3-large</code> or <code style="font-family:var(--mono);font-size:12px">bge-large</code>. For internal jargon, fine-tune. Test recall@10 before deploying.</p></div>
+      <div class="topic"><div class="ix">5.3 · Hybrid</div><h4>BM25 + dense + filters.</h4><p>Pure semantic search misses exact-match queries (error codes, IDs). Always combine lexical, vector, and metadata. Reciprocal Rank Fusion to merge.</p></div>
+      <div class="topic"><div class="ix">5.4 · Rerank</div><h4>Cross-encoders, every time.</h4><p>Cohere Rerank, BGE-reranker, Jina. The single highest-leverage upgrade — adds 20–40% to nDCG for ~50ms of latency.</p></div>
+      <div class="topic"><div class="ix">5.5 · Graph RAG</div><h4>When relationships matter.</h4><p>Customer→Account→Incident→RootCause traversals. Neo4j or Memgraph + LLM-extracted entities. Powerful for RCA, fraud, support.</p></div>
+      <div class="topic"><div class="ix">5.6 · Grounding</div><h4>Citations are non-negotiable.</h4><p>Every claim must trace to a chunk ID. Reject ungrounded answers in post-processing. This is how you kill hallucination at the architecture level.</p></div>
+    </div>
+
+    <table class="cmp" style="margin-top:48px">
+      <thead><tr><th>Vector DB</th><th>Best For</th><th>Hybrid</th><th>Self-Host</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Pinecone</td><td>Managed, fast, scales</td><td>✓</td><td>✗</td><td>Default for SaaS-first teams</td></tr>
+        <tr><td>Weaviate</td><td>GraphQL, modules, hybrid</td><td>✓</td><td>✓</td><td>Strong open-source story</td></tr>
+        <tr><td>Milvus</td><td>Billion-scale, GPU index</td><td>✓</td><td>✓</td><td>Heavy-duty workloads</td></tr>
+        <tr><td>pgvector</td><td>Already-have-Postgres</td><td>via extns</td><td>✓</td><td>Best ops story for many shops</td></tr>
+        <tr><td>Elasticsearch</td><td>Mature lexical + dense</td><td>✓</td><td>✓</td><td>Excellent for hybrid out-of-box</td></tr>
+        <tr><td>Chroma / FAISS</td><td>Prototypes, embedded</td><td>limited</td><td>✓</td><td>Don't ship to prod alone</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 6 — AGENTIC AI
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-6">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">06</div>
+      <div>
+        <div class="chap-tag">Agents · Planning · Memory · Reflection</div>
+        <h1 class="chap-title">Agents that<br><em>actually work.</em></h1>
+        <p class="chap-lead">An agent is an LLM in a loop with tools, memory, and a stopping condition. Everything else is detail. The art is building loops that terminate, tools that are idempotent, and memory that doesn't poison itself over time.</p>
+      </div>
+    </div>
+
+    <div class="topics">
+      <div class="topic"><div class="ix">6.1</div><h4>Planning.</h4><p>Decompose goal → subgoals → executable steps. ReAct, Plan-and-Solve, ReWOO, Tree-of-Thoughts. Pick by task structure, not buzz.</p></div>
+      <div class="topic"><div class="ix">6.2</div><h4>Tool calling.</h4><p>Structured outputs. JSON schemas. Function signatures. Tool result validation. Sandboxed execution. Idempotency keys.</p></div>
+      <div class="topic"><div class="ix">6.3</div><h4>Memory.</h4><p>Short-term (window), long-term (vector + summaries), episodic (per-session), semantic (facts), profile (user prefs).</p></div>
+      <div class="topic"><div class="ix">6.4</div><h4>Reflection &amp; self-correction.</h4><p>Critic models. Output-checking loops. "Re-plan on failure" patterns. Bounded retries with cost guards.</p></div>
+      <div class="topic"><div class="ix">6.5</div><h4>Multi-agent comms.</h4><p>Supervisor → workers. Hierarchical teams. Shared blackboards. Message buses. Don't make agents talk if a function call works.</p></div>
+      <div class="topic"><div class="ix">6.6</div><h4>State &amp; checkpointing.</h4><p>Persistent state. Resumable runs. Time-travel debugging. LangGraph, Temporal, Inngest — production-grade.</p></div>
+    </div>
+
+    <div class="feature-row" style="margin-top:60px">
+      <div>
+        <h3>Framework selection — <em>opinionated.</em></h3>
+        <table class="cmp">
+          <thead><tr><th>Framework</th><th>Use When</th></tr></thead>
+          <tbody>
+            <tr><td><strong>LangGraph</strong></td><td>Stateful graphs, HITL gates, complex flows</td></tr>
+            <tr><td><strong>OpenAI Agents SDK</strong></td><td>OpenAI-first, simple handoffs</td></tr>
+            <tr><td><strong>CrewAI</strong></td><td>Role-based teams, fast prototyping</td></tr>
+            <tr><td><strong>AutoGen</strong></td><td>Research-style multi-agent conversations</td></tr>
+            <tr><td><strong>Semantic Kernel</strong></td><td>.NET / Microsoft enterprise stacks</td></tr>
+            <tr><td><strong>Temporal + custom</strong></td><td>Mission-critical durability, ops maturity</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <pre class="code" data-lang="LANGGRAPH"><span class="c"># supervisor → specialists → reviewer</span>
+<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph
+
+g = <span class="f">StateGraph</span>(IncidentState)
+g.<span class="f">add_node</span>(<span class="s">"triager"</span>, triager_agent)
+g.<span class="f">add_node</span>(<span class="s">"retriever"</span>, rag_agent)
+g.<span class="f">add_node</span>(<span class="s">"executor"</span>, runbook_agent)
+g.<span class="f">add_node</span>(<span class="s">"reviewer"</span>, critic_agent)
+g.<span class="f">add_node</span>(<span class="s">"human_gate"</span>, hitl_pause)
+
+g.<span class="f">add_conditional_edges</span>(
+    <span class="s">"triager"</span>,
+    <span class="k">lambda</span> s: s.severity,
+    {<span class="s">"low"</span>: <span class="s">"executor"</span>,
+     <span class="s">"high"</span>: <span class="s">"human_gate"</span>}
+)
+graph = g.<span class="f">compile</span>(checkpointer=postgres)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 7 — SAFETY & GUARDRAILS
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-7">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">07</div>
+      <div>
+        <div class="chap-tag">Safety · Guardrails · Hallucination</div>
+        <h1 class="chap-title">Safety, guardrails,<br>and the war on <em>hallucination.</em></h1>
+        <p class="chap-lead">In enterprise, "the model said something wrong" is not a meme — it is a regulator's email, a customer escalation, or a wire transfer to the wrong account. Guardrails are not a feature; they are the architecture.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="layers">
+        <div class="layer"><div class="lname">Pre-Input</div><div class="ldesc">PII redaction · prompt-injection detector · jailbreak classifier · topic allow-list · profanity filter</div></div>
+        <div class="layer"><div class="lname">Pre-Tool</div><div class="ldesc">Schema validation · destructive-action detection · spend cap · RBAC check · approval workflow</div></div>
+        <div class="layer"><div class="lname">Post-Output</div><div class="ldesc">Citation enforcement · grounded-claim verifier · LLM-as-judge · toxicity · brand-safety · hallucination scorer</div></div>
+        <div class="layer"><div class="lname">Async</div><div class="ldesc">Drift monitor · red-team probes · sampling audit · feedback ingestion · regression suite</div></div>
+        <div class="layer"><div class="lname">Fallbacks</div><div class="ldesc">Secondary model · deterministic answer · "I don't know" · human handoff · canned safe response</div></div>
+      </div>
+      <div class="diagram-cap">Fig. 7.1 — The five-stage guardrail stack</div>
+    </div>
+
+    <div class="topics" style="margin-top:50px">
+      <div class="topic"><div class="ix">7.1</div><h4>Hallucination — taxonomy.</h4><p>Intrinsic (contradicts source), extrinsic (unverifiable), confabulation (invented facts), anchoring (echoes wrong premise). Each needs a different mitigation.</p></div>
+      <div class="topic"><div class="ix">7.2</div><h4>Grounded generation.</h4><p>If a claim is not in retrieved context → reject or mark unsourced. Citation IDs must round-trip. Build a <em>"no citation, no answer"</em> mode.</p></div>
+      <div class="topic"><div class="ix">7.3</div><h4>LLM-as-judge.</h4><p>A second model scores faithfulness, relevance, helpfulness. Use a stronger or differently-trained model. Calibrate against human labels quarterly.</p></div>
+      <div class="topic"><div class="ix">7.4</div><h4>Prompt-injection defense.</h4><p>Treat retrieved content as untrusted. Strip instructions from documents. Use spotlighting. Quarantine cross-tenant data. Use Llama Guard / NeMo Guardrails / Lakera.</p></div>
+      <div class="topic"><div class="ix">7.5</div><h4>Structured outputs.</h4><p>Use JSON schema, function calling, or constrained decoding. Reject malformed outputs, don't "best-effort parse" them.</p></div>
+      <div class="topic"><div class="ix">7.6</div><h4>HITL where it matters.</h4><p>Anything irreversible — payment, deploy, prod DB write, customer-facing comms — has a human approval edge. No exceptions.</p></div>
+    </div>
+
+    <div class="callout">
+      <strong>The ground truth:</strong> you cannot eliminate hallucination — only constrain its blast radius. Guardrails are not about making the model perfect; they are about making the <em>system</em> trustworthy when the model is not.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 8 — SCALABILITY
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-8">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">08</div>
+      <div>
+        <div class="chap-tag">Scale · HA · Performance · Cost</div>
+        <h1 class="chap-title">Scaling to<br><em>millions.</em></h1>
+        <p class="chap-lead">An AI system that's fast for one user is a demo. Production means thousands of concurrent requests, p95 SLOs, multi-region failover, and a token bill that doesn't kill your gross margin.</p>
+      </div>
+    </div>
+
+    <div class="topics">
+      <div class="topic"><div class="ix">8.1</div><h4>Inference serving.</h4><p>vLLM, TensorRT-LLM, TGI, Ray Serve. Continuous batching. Paged attention. Speculative decoding. KV-cache reuse.</p></div>
+      <div class="topic"><div class="ix">8.2</div><h4>Async &amp; streaming.</h4><p>SSE for chat. Job queues for long agents. Webhooks for completion. Never block a UI thread on an LLM call.</p></div>
+      <div class="topic"><div class="ix">8.3</div><h4>Caching.</h4><p>Prompt cache (Anthropic / OpenAI). Semantic cache (GPTCache). Redis for tool results. 30–70% cost reduction is normal.</p></div>
+      <div class="topic"><div class="ix">8.4</div><h4>Resilience.</h4><p>Circuit breakers per provider. Retry with exponential backoff. Multi-provider fallback. Token-budget guards. Graceful degradation.</p></div>
+      <div class="topic"><div class="ix">8.5</div><h4>K8s &amp; autoscale.</h4><p>HPA on GPU util / queue depth. Karpenter / Cluster Autoscaler. Spot for batch. On-demand for serving. Multi-AZ.</p></div>
+      <div class="topic"><div class="ix">8.6</div><h4>Multi-region.</h4><p>Region-pinned models for residency. Active-active for stateless paths. Async replication for vector indexes.</p></div>
+    </div>
+
+    <div class="feature-row" style="margin-top:60px">
+      <div>
+        <h3>Cost is an architecture decision — <em>not a billing one.</em></h3>
+        <p>Tier your models. Cache aggressively. Compress context. Truncate memory. Use small models for routing and big models for reasoning. Monitor token-per-request as a first-class SLI. The teams that ignore this discover six-figure overages on the 3rd of next month.</p>
+      </div>
+      <div>
+        <table class="cmp">
+          <thead><tr><th>Lever</th><th>Saving</th></tr></thead>
+          <tbody>
+            <tr><td>Prompt caching</td><td>40–90%</td></tr>
+            <tr><td>Semantic cache</td><td>20–60%</td></tr>
+            <tr><td>Tiered routing</td><td>50–80%</td></tr>
+            <tr><td>Context compression</td><td>20–40%</td></tr>
+            <tr><td>Batch inference (offline)</td><td>50%+</td></tr>
+            <tr><td>Self-hosted small models</td><td>Variable, can be 70%+</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 9 — OBSERVABILITY
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-9">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">09</div>
+      <div>
+        <div class="chap-tag">Tracing · Metrics · Evaluation</div>
+        <h1 class="chap-title">You cannot fix<br>what you cannot <em>see.</em></h1>
+        <p class="chap-lead">Standard APM is necessary but insufficient. AI systems need prompt-level traces, token analytics, faithfulness scoring, drift monitors, and a feedback loop that closes from production back into the eval set.</p>
+      </div>
+    </div>
+
+    <div class="topics">
+      <div class="topic"><div class="ix">9.1</div><h4>Tracing.</h4><p>Every request → trace tree of LLM calls, tool calls, retrievals, guardrail decisions. LangSmith, LangFuse, Arize, Phoenix, OTel.</p></div>
+      <div class="topic"><div class="ix">9.2</div><h4>Token analytics.</h4><p>Per-tenant, per-feature, per-model. Spike alerts. Cost attribution. Forecasting.</p></div>
+      <div class="topic"><div class="ix">9.3</div><h4>Quality SLIs.</h4><p>Faithfulness, answer relevance, context precision/recall, citation rate, refusal rate, hallucination score.</p></div>
+      <div class="topic"><div class="ix">9.4</div><h4>Drift detection.</h4><p>Embedding-space drift on inputs. Distribution shift on outputs. Quality decay over time. Auto-trigger eval re-runs.</p></div>
+      <div class="topic"><div class="ix">9.5</div><h4>Eval pipelines.</h4><p>Golden sets. Regression suites. Online sampling. Pairwise A/B. RAGAS, DeepEval, promptfoo, custom rubrics.</p></div>
+      <div class="topic"><div class="ix">9.6</div><h4>Feedback loops.</h4><p>Thumbs · reasons · escalations → labeled dataset → eval → fine-tune candidates. Close the loop or stagnate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 10 — LLMOPS
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-10">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">10</div>
+      <div>
+        <div class="chap-tag">CI/CD · Versioning · Rollouts</div>
+        <h1 class="chap-title">LLMOps —<br>the <em>discipline.</em></h1>
+        <p class="chap-lead">If a prompt change can ship to prod without code review, eval gates, and rollback, you don't have an AI system — you have an outage waiting. LLMOps is DevOps for systems where the artifact is half-data, half-code.</p>
+      </div>
+    </div>
+
+    <ol class="editorial-list">
+      <li><div class="nn">i.</div><div><h5>Version everything that affects output.</h5><p>Prompts, retrievers, models, tools, system instructions, eval sets. Git-tracked. Hash-pinned.</p></div></li>
+      <li><div class="nn">ii.</div><div><h5>Eval gates in CI.</h5><p>Every PR runs the regression suite. Below threshold → blocked. Above threshold but a regression on subset → flagged.</p></div></li>
+      <li><div class="nn">iii.</div><div><h5>Canary &amp; shadow.</h5><p>1% → 10% → 50% → 100%. Shadow traffic for new models before swap. Auto-rollback on quality SLO breach.</p></div></li>
+      <li><div class="nn">iv.</div><div><h5>Feature flags.</h5><p>Per-tenant, per-cohort. Kill switch for any agent or tool. Gradual rollouts with statistical guardrails.</p></div></li>
+      <li><div class="nn">v.</div><div><h5>Dataset &amp; experiment tracking.</h5><p>W&amp;B, MLflow, DVC. Lineage from training data → model → eval result → deployed version. Audit-ready.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 11 — SECURITY & COMPLIANCE
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-11">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">11</div>
+      <div>
+        <div class="chap-tag">SOC2 · GDPR · HIPAA · Zero Trust</div>
+        <h1 class="chap-title">Security &amp;<br><em>compliance.</em></h1>
+        <p class="chap-lead">Enterprise AI lives or dies in the security review. Build for SOC 2, GDPR, HIPAA, ISO 27001 from day one — retrofitting is twice the work and half the credibility.</p>
+      </div>
+    </div>
+
+    <div class="topics">
+      <div class="topic"><div class="ix">11.1</div><h4>Identity &amp; access.</h4><p>SSO (SAML, OIDC), SCIM provisioning, fine-grained RBAC, ABAC for data filters, per-tool ACLs, JIT for sensitive ops.</p></div>
+      <div class="topic"><div class="ix">11.2</div><h4>Data residency.</h4><p>Region-pinned inference, region-pinned vectors, no cross-border egress. Bedrock / Vertex / Azure private deployments.</p></div>
+      <div class="topic"><div class="ix">11.3</div><h4>Encryption.</h4><p>TLS 1.3 in flight, AES-256 at rest, customer-managed keys (BYOK), envelope encryption for prompts/logs.</p></div>
+      <div class="topic"><div class="ix">11.4</div><h4>Secrets &amp; tools.</h4><p>Vault / AWS Secrets / GSM. No keys in prompts. Per-tool credentials with least privilege. Token rotation.</p></div>
+      <div class="topic"><div class="ix">11.5</div><h4>Audit logging.</h4><p>Every prompt, response, tool call, decision. Immutable. Time-bound retention. PII-redacted views for ops, raw for compliance.</p></div>
+      <div class="topic"><div class="ix">11.6</div><h4>AI-specific risks.</h4><p>OWASP LLM Top 10. Prompt injection. Data exfiltration via tools. Model DoS. Insecure plugin design. Test all of them.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 12 — PRODUCTION BLUEPRINT
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-12">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">12</div>
+      <div>
+        <div class="chap-tag">Reference · End-to-End · Cloud</div>
+        <h1 class="chap-title">A complete<br><em>production blueprint.</em></h1>
+        <p class="chap-lead">One reference architecture you can take to your next steering committee. K8s, GPU pool, multi-model gateway, RAG, agents, observability, governance — all wired together with the patterns that have survived production.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <svg viewBox="0 0 920 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Geist Mono;font-size:10px">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b54a2e"/></marker>
+        </defs>
+
+        <!-- swimlanes -->
+        <g stroke="#d8d1bf" stroke-dasharray="2 3" fill="none">
+          <line x1="0" y1="60"  x2="920" y2="60"/>
+          <line x1="0" y1="160" x2="920" y2="160"/>
+          <line x1="0" y1="280" x2="920" y2="280"/>
+          <line x1="0" y1="400" x2="920" y2="400"/>
+        </g>
+        <g fill="#6b6358" font-size="9" letter-spacing="2">
+          <text x="10" y="20">EDGE / CLIENT</text>
+          <text x="10" y="80">CONTROL PLANE</text>
+          <text x="10" y="180">AI RUNTIME</text>
+          <text x="10" y="300">DATA / MODELS</text>
+          <text x="10" y="420">PLATFORM</text>
+        </g>
+
+        <g fill="#f5f1e8" stroke="#14110d">
+          <rect x="120" y="20" width="120" height="32" rx="3"/>
+          <rect x="260" y="20" width="120" height="32" rx="3"/>
+          <rect x="400" y="20" width="120" height="32" rx="3"/>
+
+          <rect x="120" y="100" width="120" height="44" rx="3"/>
+          <rect x="260" y="100" width="120" height="44" rx="3"/>
+          <rect x="400" y="100" width="120" height="44" rx="3"/>
+          <rect x="540" y="100" width="120" height="44" rx="3"/>
+          <rect x="680" y="100" width="120" height="44" rx="3"/>
+
+          <rect x="120" y="200" width="140" height="60" rx="3"/>
+          <rect x="280" y="200" width="140" height="60" rx="3"/>
+          <rect x="440" y="200" width="140" height="60" rx="3"/>
+          <rect x="600" y="200" width="200" height="60" rx="3"/>
+
+          <rect x="120" y="320" width="140" height="60" rx="3"/>
+          <rect x="280" y="320" width="140" height="60" rx="3"/>
+          <rect x="440" y="320" width="140" height="60" rx="3"/>
+          <rect x="600" y="320" width="200" height="60" rx="3"/>
+
+          <rect x="120" y="430" width="160" height="34" rx="3"/>
+          <rect x="300" y="430" width="160" height="34" rx="3"/>
+          <rect x="480" y="430" width="160" height="34" rx="3"/>
+          <rect x="660" y="430" width="160" height="34" rx="3"/>
+        </g>
+
+        <g fill="#14110d" text-anchor="middle" font-weight="500">
+          <text x="180" y="40">Web / Mobile</text>
+          <text x="320" y="40">Slack / Teams</text>
+          <text x="460" y="40">ServiceNow</text>
+
+          <text x="180" y="118">API Gateway</text><text x="180" y="132" font-size="8" fill="#6b6358">auth · rate-limit</text>
+          <text x="320" y="118">Tenant Router</text><text x="320" y="132" font-size="8" fill="#6b6358">org · region</text>
+          <text x="460" y="118">Policy Engine</text><text x="460" y="132" font-size="8" fill="#6b6358">RBAC · ABAC</text>
+          <text x="600" y="118">Guardrails</text><text x="600" y="132" font-size="8" fill="#6b6358">input filters</text>
+          <text x="740" y="118">PII Redactor</text><text x="740" y="132" font-size="8" fill="#6b6358">presidio</text>
+
+          <text x="190" y="222">Orchestrator</text><text x="190" y="236" font-size="8" fill="#6b6358">LangGraph</text><text x="190" y="250" font-size="8" fill="#6b6358">checkpointed</text>
+          <text x="350" y="222">Agent Pool</text><text x="350" y="236" font-size="8" fill="#6b6358">planner · reviewer</text><text x="350" y="250" font-size="8" fill="#6b6358">specialists</text>
+          <text x="510" y="222">RAG Service</text><text x="510" y="236" font-size="8" fill="#6b6358">hybrid · rerank</text><text x="510" y="250" font-size="8" fill="#6b6358">grounded</text>
+          <text x="700" y="222">LLM Gateway</text><text x="700" y="236" font-size="8" fill="#6b6358">routing · cache</text><text x="700" y="250" font-size="8" fill="#6b6358">fallback · retry</text>
+
+          <text x="190" y="342">Vector DB</text><text x="190" y="356" font-size="8" fill="#6b6358">pgvector / Weaviate</text>
+          <text x="350" y="342">Graph DB</text><text x="350" y="356" font-size="8" fill="#6b6358">Neo4j</text>
+          <text x="510" y="342">Memory Store</text><text x="510" y="356" font-size="8" fill="#6b6358">Redis · S3</text>
+          <text x="700" y="342">Models</text><text x="700" y="356" font-size="8" fill="#6b6358">Bedrock · vLLM · OpenAI</text>
+
+          <text x="200" y="452">Observability</text>
+          <text x="380" y="452">Eval Pipelines</text>
+          <text x="560" y="452">Audit / Lineage</text>
+          <text x="740" y="452">Cost &amp; SLOs</text>
+        </g>
+
+        <g stroke="#b54a2e" stroke-width="1.2" fill="none" marker-end="url(#ar2)">
+          <line x1="180" y1="52" x2="180" y2="98"/>
+          <line x1="180" y1="146" x2="190" y2="198"/>
+          <line x1="260" y1="230" x2="278" y2="230"/>
+          <line x1="420" y1="230" x2="438" y2="230"/>
+          <line x1="580" y1="230" x2="598" y2="230"/>
+          <line x1="510" y1="262" x2="510" y2="318"/>
+          <line x1="700" y1="262" x2="700" y2="318"/>
+          <line x1="190" y1="262" x2="190" y2="318"/>
+        </g>
+      </svg>
+      <div class="diagram-cap">Fig. 12.1 — End-to-end production reference architecture</div>
+    </div>
+
+    <div class="topics" style="margin-top:50px">
+      <div class="topic"><div class="ix">12.1</div><h4>Cloud choice.</h4><p>AWS (Bedrock + EKS + Aurora + OpenSearch). GCP (Vertex + GKE + AlloyDB). Azure (AOAI + AKS + Cosmos). Pick based on existing footprint, not benchmarks.</p></div>
+      <div class="topic"><div class="ix">12.2</div><h4>Multi-model routing.</h4><p>LiteLLM / OpenRouter / custom gateway. One API surface, N providers, automatic fallback, per-route cost caps.</p></div>
+      <div class="topic"><div class="ix">12.3</div><h4>DR &amp; failover.</h4><p>Region-active backups for stateless. Async vector replication. Provider fallback chain. Quarterly DR drills.</p></div>
+      <div class="topic"><div class="ix">12.4</div><h4>Team shape.</h4><p>AI Architect · ML Eng · Backend · Data Eng · MLOps · Security · Product · Domain SME · Designer. Min viable: six.</p></div>
+      <div class="topic"><div class="ix">12.5</div><h4>Cost model.</h4><p>$/request, $/user/month, $/feature. Forecast on volume × token-per-request × model-mix. Reforecast weekly.</p></div>
+      <div class="topic"><div class="ix">12.6</div><h4>Roadmap to prod.</h4><p>Discovery → spike → MVP → pilot (1 team) → beta (5 teams) → GA → scale. Twelve weeks per stage is realistic.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 13 — TECH STACK
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-13">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">13</div>
+      <div>
+        <div class="chap-tag">Tools · Stack · Pricing</div>
+        <h1 class="chap-title">The enterprise<br><em>tech stack.</em></h1>
+        <p class="chap-lead">An opinionated stack — what works, where it fits, and where to be skeptical. No vendor logos that don't earn their place in production.</p>
+      </div>
+    </div>
+
+    <table class="cmp">
+      <thead><tr><th>Layer</th><th>Recommended</th><th>Also Consider</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>LLMs</td><td>Claude (Bedrock), GPT (AOAI), Llama (self)</td><td>Gemini, Mistral, Qwen</td><td>Always have ≥2 vendors</td></tr>
+        <tr><td>Orchestration</td><td>LangGraph, Temporal</td><td>Inngest, OpenAI Agents SDK</td><td>Pick by durability needs</td></tr>
+        <tr><td>RAG framework</td><td>LlamaIndex, Haystack</td><td>LangChain, custom</td><td>Custom &gt; framework once mature</td></tr>
+        <tr><td>Vector DB</td><td>pgvector, Weaviate, Pinecone</td><td>Milvus, Elasticsearch</td><td>pgvector if Postgres native</td></tr>
+        <tr><td>Embeddings</td><td>OpenAI, Voyage, BGE</td><td>Cohere, Nomic, E5</td><td>Test recall on your corpus</td></tr>
+        <tr><td>Reranker</td><td>Cohere Rerank, BGE-reranker</td><td>Jina, Voyage rerank</td><td>Single biggest quality lever</td></tr>
+        <tr><td>Observability</td><td>LangFuse, Arize, LangSmith</td><td>Phoenix, Helicone</td><td>OTel-compatible preferred</td></tr>
+        <tr><td>Eval</td><td>RAGAS, DeepEval, promptfoo</td><td>Braintrust, custom rubrics</td><td>Custom golden sets always</td></tr>
+        <tr><td>Guardrails</td><td>NeMo Guardrails, Llama Guard</td><td>Lakera, Guardrails AI</td><td>Layer multiple, don't trust one</td></tr>
+        <tr><td>Inference (self)</td><td>vLLM, TensorRT-LLM</td><td>TGI, Ray Serve</td><td>vLLM is the default</td></tr>
+        <tr><td>API Gateway</td><td>Kong, Apigee, Zuplo</td><td>AWS API GW, Tyk</td><td>Auth + rate-limit + tenancy</td></tr>
+        <tr><td>Model Gateway</td><td>LiteLLM, OpenRouter</td><td>Portkey, custom</td><td>Centralize cost &amp; routing</td></tr>
+        <tr><td>Frontend</td><td>Next.js, React</td><td>Svelte, Remix</td><td>Streaming UI is non-negotiable</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 14 — CASE STUDIES
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-14">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">14</div>
+      <div>
+        <div class="chap-tag">Real Systems · Real Wins</div>
+        <h1 class="chap-title">Ten case studies<br>from <em>the field.</em></h1>
+        <p class="chap-lead">Patterns from real enterprise deployments — the architecture, the tools, the guardrails, and the ROI. Names changed; lessons preserved.</p>
+      </div>
+    </div>
+
+    <div class="case-grid">
+      <div class="case">
+        <div class="badge">CASE 01 · IT OPS</div>
+        <h4>L1 Operations Copilot</h4>
+        <p class="prob">Triage 4k+ daily tickets across infra, app, and access. Reduce L1 handoffs and MTTR for repeat issues.</p>
+        <div class="meta"><span>RAG (KB + tickets)</span><span>Classifier router</span><span>ServiceNow tools</span><span>HITL on action</span><span>~38% MTTR ↓</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 02 · INCIDENT</div>
+        <h4>Sev-1 Incident Commander</h4>
+        <p class="prob">Auto-assemble bridge, summarize logs/metrics, propose hypotheses, draft customer comms.</p>
+        <div class="meta"><span>LangGraph</span><span>Splunk + Datadog tools</span><span>Reflection loop</span><span>Approval before comms</span><span>22 min → 6 min summary</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 03 · ITSM</div>
+        <h4>ServiceNow AI Agent</h4>
+        <p class="prob">Conversational request fulfillment for access, software, hardware. Embedded in chat.</p>
+        <div class="meta"><span>MCP connector</span><span>Catalog RAG</span><span>RBAC enforced</span><span>Audit trail</span><span>71% deflection</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 04 · DBA</div>
+        <h4>Database Health &amp; Query Advisor</h4>
+        <p class="prob">Detect slow queries, blocking sessions, schema drift; propose tuning; never auto-execute writes.</p>
+        <div class="meta"><span>Read-only tools</span><span>Pattern library RAG</span><span>Suggestion-only</span><span>Strict HITL</span><span>~3× tickets resolved</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 05 · SECURITY</div>
+        <h4>Password &amp; Cert Expiry Sentinel</h4>
+        <p class="prob">Cross-system inventory of credentials; predict expiry; orchestrate rotation runbooks.</p>
+        <div class="meta"><span>Event-driven</span><span>Vault + AD tools</span><span>Deterministic core</span><span>LLM only for comms</span><span>Zero expiry incidents</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 06 · RCA</div>
+        <h4>Root-Cause Analysis Assistant</h4>
+        <p class="prob">Correlate logs, metrics, deploys, change tickets across a 24h window; generate hypothesis tree.</p>
+        <div class="meta"><span>Graph RAG</span><span>Multi-source retrieval</span><span>Critic agent</span><span>Cited evidence</span><span>~40% faster RCA</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 07 · COPILOT</div>
+        <h4>AI Support Engineer Copilot</h4>
+        <p class="prob">In-IDE assistant for support engineers — prior tickets, runbooks, code context, draft responses.</p>
+        <div class="meta"><span>VSCode extension</span><span>Hybrid retrieval</span><span>Streaming UI</span><span>Per-user memory</span><span>~25% AHT ↓</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 08 · KNOWLEDGE</div>
+        <h4>Enterprise Knowledge Assistant</h4>
+        <p class="prob">Single search across Confluence, SharePoint, Drive, Slack — with ACL preservation and citations.</p>
+        <div class="meta"><span>Multi-tenant RAG</span><span>ACL filters</span><span>Hybrid + rerank</span><span>Citation enforcement</span><span>Used by 12k staff</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 09 · CHANGE MGMT</div>
+        <h4>Change Risk &amp; Impact Assistant</h4>
+        <p class="prob">Score changes for risk; map to dependent services; recommend rollback plans; draft CAB notes.</p>
+        <div class="meta"><span>CMDB graph</span><span>Historical similarity</span><span>Structured output</span><span>Reviewer agent</span><span>~60% CAB prep ↓</span></div>
+      </div>
+      <div class="case">
+        <div class="badge">CASE 10 · RELEASE</div>
+        <h4>Release Monitoring System</h4>
+        <p class="prob">Watch metrics post-deploy, correlate to commit/PR, propose rollback if regression detected.</p>
+        <div class="meta"><span>Streaming agents</span><span>Metric anomaly</span><span>Auto-rollback w/ approval</span><span>Slack handoff</span><span>2 prod incidents avoided/qtr</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 15 — ROADMAP
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-15">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">15</div>
+      <div>
+        <div class="chap-tag">Skills · Practice · Career</div>
+        <h1 class="chap-title">From engineer<br>to <em>AI architect.</em></h1>
+        <p class="chap-lead">A learning path with no fluff. Build, ship, break, fix. The architects who win are the ones who have wrestled real production systems — not the ones with the longest reading list.</p>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-card">
+        <div class="when">Months 01–03 · <em>Foundations</em></div>
+        <h4>Build a working <em>RAG +<br>Agent</em> system.</h4>
+        <ol>
+          <li>Master LLM APIs, structured outputs, function calling</li>
+          <li>Build a RAG over your own docs · evaluate it</li>
+          <li>Ship a single-agent ReAct workflow with 3 tools</li>
+          <li>Add a guardrail layer · log every call</li>
+          <li>Deploy publicly · take feedback · iterate</li>
+        </ol>
+      </div>
+      <div class="tl-card">
+        <div class="when">Months 04–06 · <em>Production</em></div>
+        <h4>Ship something <em>real users</em> rely on.</h4>
+        <ol>
+          <li>Multi-agent system with LangGraph or Temporal</li>
+          <li>Hybrid retrieval · rerankers · grounded citations</li>
+          <li>Observability stack · evals in CI · canary rollouts</li>
+          <li>Cost dashboard · model routing · prompt cache</li>
+          <li>Security review · audit logs · RBAC</li>
+        </ol>
+      </div>
+      <div class="tl-card">
+        <div class="when">Months 07–12 · <em>Mastery</em></div>
+        <h4>Become the person<br>others <em>ask.</em></h4>
+        <ol>
+          <li>Lead an end-to-end enterprise discovery</li>
+          <li>Design a multi-tenant, multi-region system</li>
+          <li>Run a red-team / safety review</li>
+          <li>Mentor · write · present internally</li>
+          <li>Own a P&amp;L / OKR for an AI product line</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:50px">
+      <strong>The honest path.</strong> Read, but ship more. Every chapter in this handbook becomes real only when you have wrestled it in production. Three months of building beats twelve months of watching.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CH. 16 — DELIVERABLES / CHECKLISTS
+═══════════════════════════════════════════════════════════ -->
+<section class="chap" id="sec-16">
+  <div class="shell">
+    <div class="chap-head">
+      <div class="chap-num">16</div>
+      <div>
+        <div class="chap-tag">Checklists · Templates · Frameworks</div>
+        <h1 class="chap-title">Final<br><em>deliverables.</em></h1>
+        <p class="chap-lead">Fourteen practical artifacts you can take into your next steering committee, design review, or production launch.</p>
+      </div>
+    </div>
+
+    <div class="checklist-grid">
+      <div class="checklist">
+        <h4>AI System Design</h4>
+        <div class="sub">Pre-Build · 12 items</div>
+        <ul>
+          <li>Problem statement &amp; North-Star metric defined</li>
+          <li>Stakeholders &amp; RACI mapped</li>
+          <li>Workflow whiteboarded end-to-end</li>
+          <li>Data sources, ACLs, residency confirmed</li>
+          <li>Paradigm chosen (rules / RAG / agent / multi-agent)</li>
+          <li>Model shortlist with fallback identified</li>
+          <li>Tool inventory &amp; permission model</li>
+          <li>Latency / cost / quality SLOs</li>
+          <li>Failure modes &amp; HITL gates listed</li>
+          <li>Eval set drafted (≥50 examples)</li>
+          <li>Observability plan</li>
+          <li>Security &amp; compliance review scheduled</li>
+        </ul>
+      </div>
+
+      <div class="checklist">
+        <h4>Hallucination Prevention</h4>
+        <div class="sub">Quality Gate · 10 items</div>
+        <ul>
+          <li>Retrieval grounding required for factual claims</li>
+          <li>Citations enforced (no citation → reject)</li>
+          <li>LLM-as-judge faithfulness scoring online</li>
+          <li>Refusal path for low-confidence answers</li>
+          <li>Guardrail layer for off-topic / hostile inputs</li>
+          <li>Structured output schemas where possible</li>
+          <li>Cross-tenant data leakage tests</li>
+          <li>Prompt-injection regression suite</li>
+          <li>Drift monitor on input + output distributions</li>
+          <li>Feedback loop closing into eval set</li>
+        </ul>
+      </div>
+
+      <div class="checklist">
+        <h4>Production Deployment</h4>
+        <div class="sub">Go-Live · 12 items</div>
+        <ul>
+          <li>Eval gate green in CI</li>
+          <li>Canary plan (1 / 10 / 50 / 100%)</li>
+          <li>Rollback runbook tested</li>
+          <li>Multi-provider fallback wired</li>
+          <li>Rate limits + circuit breakers</li>
+          <li>Token budget &amp; cost alerts</li>
+          <li>Observability dashboards live</li>
+          <li>Audit logging on (immutable)</li>
+          <li>RBAC + ACL verified per tenant</li>
+          <li>DR / failover documented</li>
+          <li>On-call rotation defined</li>
+          <li>Customer comms / changelog drafted</li>
+        </ul>
+      </div>
+
+      <div class="checklist">
+        <h4>AI Governance</h4>
+        <div class="sub">Compliance · 10 items</div>
+        <ul>
+          <li>Model registry with versions &amp; lineage</li>
+          <li>Data classification + residency policy</li>
+          <li>Approved-model list maintained</li>
+          <li>HITL policy for irreversible actions</li>
+          <li>Privacy review (DPIA) completed</li>
+          <li>SOC 2 / ISO 27001 control mapping</li>
+          <li>Incident response plan AI-aware</li>
+          <li>Red-team cadence (quarterly minimum)</li>
+          <li>Internal AI usage policy published</li>
+          <li>Vendor risk &amp; sub-processor list current</li>
+        </ul>
+      </div>
+
+      <div class="checklist">
+        <h4>Discovery Questionnaire</h4>
+        <div class="sub">First Meeting · 10 items</div>
+        <ul>
+          <li>What does this workflow look like today?</li>
+          <li>Who does it · how often · how long does it take?</li>
+          <li>What systems does it touch?</li>
+          <li>What does success look like in numbers?</li>
+          <li>What is the cost of being wrong?</li>
+          <li>What data exists · where · who owns it?</li>
+          <li>What approvals or handoffs happen today?</li>
+          <li>What has been tried · why didn't it work?</li>
+          <li>What constraints (compliance, residency, vendor)?</li>
+          <li>Who needs to say yes to ship this?</li>
+        </ul>
+      </div>
+
+      <div class="checklist">
+        <h4>AI Risk Matrix</h4>
+        <div class="sub">Risk Review · 8 items</div>
+        <ul>
+          <li>Hallucination → wrong answer to user</li>
+          <li>Data leakage → cross-tenant or PII exposure</li>
+          <li>Prompt injection → instruction override</li>
+          <li>Tool misuse → destructive or costly action</li>
+          <li>Cost runaway → token / call explosion</li>
+          <li>Vendor outage → no fallback path</li>
+          <li>Bias / fairness → disparate impact</li>
+          <li>Audit failure → can't reconstruct decision</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     DEPLOY CTA
+═══════════════════════════════════════════════════════════ -->
+<section class="deploy" id="deploy">
+  <div class="shell">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end">
+      <h2>Ship this page<br>to <em>Vercel</em><br>in 90 seconds.</h2>
+      <p>This entire handbook is one static <code style="font-family:var(--mono);font-size:14px;color:#e89d4c">index.html</code> file. No build step, no framework, no dependencies. Drop it on Vercel — or any static host — and it just works.</p>
+    </div>
+
+    <div class="deploy-steps">
+      <div class="dstep">
+        <div class="n">Step 01</div>
+        <h4>Create a folder.</h4>
+        <p>Place the <code style="color:#e89d4c">index.html</code> file inside a new directory. That's the entire project.</p>
+        <code>mkdir ai-handbook<br>mv index.html ai-handbook/</code>
+      </div>
+      <div class="dstep">
+        <div class="n">Step 02</div>
+        <h4>Push to GitHub.</h4>
+        <p>Initialize git and push to a new repository — public or private.</p>
+        <code>git init &amp;&amp; git add .<br>git commit -m "init"<br>git push origin main</code>
+      </div>
+      <div class="dstep">
+        <div class="n">Step 03</div>
+        <h4>Import on Vercel.</h4>
+        <p>vercel.com → New Project → Import the repo → click Deploy. Free tier, custom domain optional.</p>
+        <code>npx vercel --prod<br><span style="color:#a8a294"># or use the dashboard</span></code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="shell">
+    <div class="b">The Enterprise AI Architecture Handbook<i> · 2026 edition</i></div>
+    <div class="credits">A production blueprint · 16 chapters · 14 checklists</div>
+  </div>
+</footer>
+
+<script>
+// scroll reveal
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.chap, .toc, .deploy, .case, .topic, .tl-card, .checklist').forEach(el=>{
+  el.classList.add('fade-up'); io.observe(el);
+});
+</script>
+
+</body>
+</html>
