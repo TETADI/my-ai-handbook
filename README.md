@@ -84,6 +84,23 @@ Follow the prompts. First deploy creates the project; subsequent runs update it.
 
 Everything is in one file: `index.html`.
 
+### Adding your photo
+
+1. Save your photo as **`portrait.jpg`** (square crop works best — at least 400×400 px).
+2. Place it in the same folder as `index.html` (the project root).
+3. Commit and push:
+   ```bash
+   git add portrait.jpg
+   git commit -m "add portrait"
+   git push
+   ```
+
+That's it. Vercel auto-redeploys, and your photo replaces the "TT" initials avatar.
+
+> If you'd rather use `.png` or a different filename, edit the `<img src="./portrait.jpg" ...>` line in `index.html` (search for `byline-portrait`). Until a photo is present, the page falls back automatically to the styled "TT" initials — so you can deploy now and add the photo later.
+
+### Other edits
+
 - **Chapters** — search for `<!-- ═══` section headers, e.g. `CH. 5 — RAG`.
 - **Colors / fonts** — at the top of the `<style>` block, in `:root { ... }`.
 - **Hero text** — search for `<header class="hero">`.
