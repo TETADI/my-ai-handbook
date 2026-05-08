@@ -2535,13 +2535,76 @@ graph = g.<span class="f">compile</span>(checkpointer=postgres)</pre>
 </footer>
 
 <script>
-// scroll reveal
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
-},{threshold:.12});
-document.querySelectorAll('.chap, .toc, .case, .topic, .tl-card, .checklist').forEach(el=>{
-  el.classList.add('fade-up'); io.observe(el);
-});
+// Scroll-reveal — robust against anchor-link jumps (#sec-5 etc.)
+(function(){
+  const els = document.querySelectorAll('.chap, .toc, .case, .topic, .tl-card, .checklist');
+  els.forEach(el => el.classList.add('fade-up'));
+
+  // Reveal anything already in (or above) the viewport. This handles:
+  //  - direct loads at #sec-X
+  //  - anchor clicks that snap past sections
+  //  - users who refresh mid-page
+  const revealVisible = () => {
+    const vh = window.innerHeight;
+    els.forEach(el => {
+      if (el.classList.contains('in')) return;
+      const r = el.getBoundingClientRect();
+      // reveal if any part is within or has already passed the viewport
+      if (r.top < vh + 100) el.classList.add('in');
+    });
+  };
+
+  // IntersectionObserver for elements that scroll into view naturally.
+  // rootMargin pre-fires so nothing is caught mid-fade.
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+  els.forEach(el => io.observe(el));
+
+  // Pass 1 — on initial load, reveal whatever's already on screen or above.
+  // We run multiple times because layout/fonts can shift first paint.
+  const passes = [0, 50, 200, 600];
+  passes.forEach(t => setTimeout(revealVisible, t));
+
+  // Pass 2 — anchor clicks. When the user clicks any in-page link,
+  // pre-reveal the target's contents so they're visible the moment scroll lands.
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    // Reveal the target itself + every fade-up descendant.
+    target.classList.add('in');
+    target.querySelectorAll('.fade-up').forEach(el => el.classList.add('in'));
+    // Catch the rest after smooth-scroll settles.
+    setTimeout(revealVisible, 700);
+  });
+
+  // Pass 3 — direct URL with hash on load (e.g. someone shares the link).
+  if (location.hash) {
+    const t = document.getElementById(location.hash.slice(1));
+    if (t) {
+      t.classList.add('in');
+      t.querySelectorAll('.fade-up').forEach(el => el.classList.add('in'));
+    }
+  }
+
+  // Pass 4 — also reveal on scroll/resize as a safety net.
+  let raf;
+  const onScroll = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(revealVisible);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+})();
 </script>
 
 </body>
