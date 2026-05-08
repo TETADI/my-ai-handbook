@@ -675,6 +675,203 @@ pre.code::before{
 @media (max-width:780px){.case-grid{grid-template-columns:1fr}}
 
 /* ─────────────────────────────────────────────────────────────
+   RAG DEEP-DIVE SPECIFIC COMPONENTS
+─────────────────────────────────────────────────────────────── */
+
+/* sub-chapter divider — mini-heading inside long chapters */
+.subchap{
+  margin-top:80px;
+  padding-top:36px;
+  border-top:1px solid var(--ink);
+}
+.subchap-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--terracotta);
+  margin-bottom:14px;font-weight:500;
+}
+.subchap-tag .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;height:26px;padding:0 8px;
+  border:1px solid var(--terracotta);border-radius:13px;
+  font-size:10px;
+}
+.subchap h2{
+  font-family:var(--serif);font-size:clamp(28px,3.6vw,46px);
+  font-weight:380;letter-spacing:-.022em;line-height:1.05;
+  font-variation-settings:"opsz" 144;
+  margin-bottom:14px;
+}
+.subchap h2 em{font-style:italic;color:var(--ink-mute)}
+.subchap .lead{
+  font-size:17px;color:var(--ink-soft);line-height:1.55;
+  max-width:64ch;margin-bottom:8px;
+}
+
+/* phase / when-to-use / tools triple block */
+.phase-block{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--rule);border:1px solid var(--rule);
+  margin-top:32px;
+}
+.phase-cell{
+  background:var(--paper);padding:24px 22px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.phase-cell .lbl{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--terracotta);font-weight:500;
+}
+.phase-cell h5{
+  font-family:var(--serif);font-size:18px;font-weight:430;
+  line-height:1.2;letter-spacing:-.012em;
+  font-variation-settings:"opsz" 60;
+}
+.phase-cell p, .phase-cell ul{
+  font-size:13.5px;color:var(--ink-soft);line-height:1.55;
+}
+.phase-cell ul{list-style:none;margin-top:4px}
+.phase-cell ul li{
+  padding:4px 0 4px 14px;position:relative;
+}
+.phase-cell ul li::before{
+  content:"–";position:absolute;left:0;color:var(--terracotta);
+}
+.phase-cell .marker-free,.phase-cell .marker-paid{
+  display:inline-block;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.1em;padding:2px 8px;border-radius:999px;
+  margin-right:6px;margin-bottom:4px;
+}
+.phase-cell .marker-free{background:rgba(61,82,64,.12);color:var(--moss)}
+.phase-cell .marker-paid{background:rgba(196,134,42,.15);color:#7a5215}
+@media (max-width:780px){.phase-block{grid-template-columns:1fr}}
+
+/* Two-column stack comparison */
+.stack-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;
+}
+.stack-card{
+  border:1px solid var(--rule);background:var(--paper);
+  border-radius:6px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.stack-card.featured{border-color:var(--ink);box-shadow:0 4px 24px rgba(20,17,13,.06)}
+.stack-card-head{
+  padding:24px 26px 20px;
+  background:var(--paper-deep);
+  border-bottom:1px solid var(--rule);
+}
+.stack-card.featured .stack-card-head{background:var(--ink);color:var(--paper)}
+.stack-card-head .label{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--terracotta);
+  margin-bottom:10px;font-weight:500;
+}
+.stack-card.featured .stack-card-head .label{color:#e89d4c}
+.stack-card-head h4{
+  font-family:var(--serif);font-size:24px;font-weight:430;
+  letter-spacing:-.018em;line-height:1.15;
+  font-variation-settings:"opsz" 60;
+}
+.stack-card-head h4 em{font-style:italic;color:var(--ink-mute)}
+.stack-card.featured .stack-card-head h4 em{color:#a8a294}
+.stack-card-head .meta{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  color:var(--ink-mute);margin-top:8px;
+}
+.stack-card.featured .stack-card-head .meta{color:#a8a294}
+.stack-card table{
+  width:100%;border-collapse:collapse;font-size:13.5px;
+}
+.stack-card table th,.stack-card table td{
+  text-align:left;padding:11px 26px;
+  border-bottom:1px solid var(--rule);
+}
+.stack-card table th{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-mute);font-weight:500;
+  width:36%;background:transparent;
+}
+.stack-card table tr:last-child td,.stack-card table tr:last-child th{border-bottom:none}
+.stack-card .footrow{
+  padding:16px 26px;background:var(--paper-deep);
+  border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  color:var(--ink-mute);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.stack-card .footrow strong{color:var(--terracotta);font-weight:500}
+@media (max-width:880px){.stack-grid{grid-template-columns:1fr}}
+
+/* RAG-type decision matrix */
+.matrix{
+  width:100%;border-collapse:collapse;margin-top:30px;
+  font-size:13.5px;
+}
+.matrix th,.matrix td{
+  text-align:left;padding:13px 14px;border-bottom:1px solid var(--rule);
+  vertical-align:top;
+}
+.matrix th{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-mute);font-weight:500;
+  border-bottom:1px solid var(--ink);
+  background:var(--paper-deep);
+}
+.matrix td:first-child{
+  font-family:var(--serif);font-weight:500;font-size:14.5px;
+  color:var(--ink);width:22%;
+  font-variation-settings:"opsz" 60;
+}
+.matrix td:nth-child(2){color:var(--moss);width:39%}
+.matrix td:nth-child(3){color:var(--terracotta-d);width:39%}
+.matrix tr:hover{background:var(--paper-deep)}
+
+/* build order timeline (vertical step list) */
+.build-order{
+  margin-top:32px;
+  list-style:none;
+  counter-reset:bo;
+  border-left:2px solid var(--terracotta);
+  padding-left:0;
+}
+.build-order li{
+  counter-increment:bo;
+  position:relative;
+  padding:14px 0 14px 56px;
+  border-bottom:1px dashed var(--rule);
+}
+.build-order li::before{
+  content:counter(bo,decimal-leading-zero);
+  position:absolute;left:-18px;top:14px;
+  width:34px;height:34px;
+  background:var(--paper);
+  border:2px solid var(--terracotta);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--terracotta);
+}
+.build-order li h6{
+  font-family:var(--serif);font-size:18px;font-weight:430;
+  margin-bottom:3px;letter-spacing:-.012em;
+  font-variation-settings:"opsz" 60;
+}
+.build-order li p{
+  font-size:14px;color:var(--ink-mute);line-height:1.5;
+}
+.build-order li:last-child{border-bottom:none}
+
+/* small note style */
+.note-inline{
+  margin-top:18px;padding:14px 18px;
+  background:var(--paper-deep);
+  border-left:2px solid var(--ink-mute);
+  font-size:13.5px;color:var(--ink-soft);line-height:1.55;
+}
+.note-inline strong{color:var(--ink);font-weight:500}
+
+/* ─────────────────────────────────────────────────────────────
    FOOTER
 ─────────────────────────────────────────────────────────────── */
 footer{
@@ -851,7 +1048,7 @@ section[id]{scroll-margin-top:90px}
       <a href="#sec-2"  class="toc-item"><div class="n">Ch. 02</div><div class="t">Use-Case Discovery Framework</div><span class="arr">→</span></a>
       <a href="#sec-3"  class="toc-item"><div class="n">Ch. 03</div><div class="t">Enterprise System Architecture</div><span class="arr">→</span></a>
       <a href="#sec-4"  class="toc-item"><div class="n">Ch. 04</div><div class="t">LLM Selection Framework</div><span class="arr">→</span></a>
-      <a href="#sec-5"  class="toc-item"><div class="n">Ch. 05</div><div class="t">RAG &amp; Retrieval Pipelines</div><span class="arr">→</span></a>
+      <a href="#sec-5"  class="toc-item"><div class="n">Ch. 05</div><div class="t">RAG · The Master Guide</div><span class="arr">→</span></a>
       <a href="#sec-6"  class="toc-item"><div class="n">Ch. 06</div><div class="t">Agentic AI Systems</div><span class="arr">→</span></a>
       <a href="#sec-7"  class="toc-item"><div class="n">Ch. 07</div><div class="t">Safety &amp; Guardrails</div><span class="arr">→</span></a>
       <a href="#sec-8"  class="toc-item"><div class="n">Ch. 08</div><div class="t">Scalability &amp; HA</div><span class="arr">→</span></a>
@@ -1064,24 +1261,28 @@ section[id]{scroll-margin-top:90px}
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════
-     CH. 5 — RAG
+     CH. 5 — RAG (DEEP DIVE)
 ═══════════════════════════════════════════════════════════ -->
 <section class="chap" id="sec-5">
   <div class="shell">
     <div class="chap-head">
       <div class="chap-num">05</div>
       <div>
-        <div class="chap-tag">Retrieval · Embeddings · Grounding</div>
+        <div class="chap-tag">Retrieval · Embeddings · Grounding · 2026 Stack</div>
         <h1 class="chap-title">RAG, beyond the<br><em>tutorial.</em></h1>
-        <p class="chap-lead">Naive RAG is "embed + cosine + stuff into prompt." Production RAG is a fourteen-stage pipeline with hybrid search, rerankers, metadata filters, query rewriting, context compression, and citation enforcement. The gap between the two is the difference between a demo and a system trusted by auditors.</p>
+        <p class="chap-lead">An LLM only knows what it was trained on, has a finite context window, and sometimes makes things up. <strong>RAG fixes all three.</strong> It fetches relevant info from your own documents and hands it to the model before it answers. Naive RAG is "embed + cosine + stuff into prompt." Production RAG is a sixteen-phase pipeline. This chapter walks every phase — what it does, when you need it, the free tools, the paid tools, and what enterprises are actually running in 2026.</p>
       </div>
     </div>
 
+    <!-- HIGH-LEVEL FLOW -->
     <div class="diagram">
-      <svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Geist Mono;font-size:11px">
+      <svg viewBox="0 0 920 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Geist Mono;font-size:11px">
         <defs>
           <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b54a2e"/></marker>
         </defs>
+        <text x="460" y="22" font-size="11" fill="#6b6358" text-anchor="middle" letter-spacing="2">RAG AT A GLANCE — QUERY-TIME PATH</text>
+
+        <!-- query path -->
         <g fill="none" stroke="#14110d" stroke-width="1">
           <rect x="10"  y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
           <rect x="160" y="80" width="120" height="60" rx="3" fill="#f5f1e8"/>
@@ -1091,11 +1292,11 @@ section[id]{scroll-margin-top:90px}
           <rect x="760" y="80" width="150" height="60" rx="3" fill="#14110d"/>
         </g>
         <g fill="#14110d" font-weight="500" text-anchor="middle">
-          <text x="70"  y="106">Query</text><text x="70"  y="122" fill="#6b6358" font-size="9">+ rewrite</text>
-          <text x="220" y="106">Hybrid</text><text x="220" y="122" fill="#6b6358" font-size="9">BM25 + vector</text>
-          <text x="370" y="106">Filter</text><text x="370" y="122" fill="#6b6358" font-size="9">metadata · ACL</text>
+          <text x="70"  y="106">Query</text><text x="70"  y="122" fill="#6b6358" font-size="9">+ rewrite · HyDE</text>
+          <text x="220" y="106">Hybrid Search</text><text x="220" y="122" fill="#6b6358" font-size="9">BM25 + vector</text>
+          <text x="370" y="106">ACL Filter</text><text x="370" y="122" fill="#6b6358" font-size="9">metadata · tenant</text>
           <text x="520" y="106">Rerank</text><text x="520" y="122" fill="#6b6358" font-size="9">cross-encoder</text>
-          <text x="670" y="106">Compress</text><text x="670" y="122" fill="#6b6358" font-size="9">context distill</text>
+          <text x="670" y="106">Compress</text><text x="670" y="122" fill="#6b6358" font-size="9">reorder · LLMLingua</text>
         </g>
         <g fill="#f5f1e8" font-weight="500" text-anchor="middle">
           <text x="835" y="106">LLM + Citations</text><text x="835" y="122" fill="#a8a294" font-size="9">grounded answer</text>
@@ -1107,33 +1308,583 @@ section[id]{scroll-margin-top:90px}
           <line x1="580" y1="110" x2="608" y2="110"/>
           <line x1="730" y1="110" x2="758" y2="110"/>
         </g>
-        <text x="460" y="30" font-size="11" fill="#6b6358" text-anchor="middle" letter-spacing="2">PRODUCTION RAG PIPELINE</text>
+
+        <!-- ingestion path -->
         <line x1="40" y1="170" x2="880" y2="170" stroke="#d8d1bf" stroke-dasharray="2 3"/>
-        <text x="460" y="190" font-size="10" fill="#6b6358" text-anchor="middle">Async ingestion · chunking · embedding · indexing &nbsp;⇆&nbsp; freshness jobs · re-embed · evict</text>
+        <text x="40" y="190" font-size="10" fill="#b54a2e" letter-spacing="1.5">INGESTION (ASYNC)</text>
+        <g fill="#6b6358" font-size="10">
+          <text x="180" y="190">Parse →</text>
+          <text x="260" y="190">Chunk →</text>
+          <text x="340" y="190">Embed →</text>
+          <text x="420" y="190">Index →</text>
+          <text x="500" y="190">Re-embed (when model upgrades) →</text>
+          <text x="730" y="190">Evict stale</text>
+        </g>
+        <text x="40" y="215" font-size="10" fill="#b54a2e" letter-spacing="1.5">EVAL (CONTINUOUS)</text>
+        <g fill="#6b6358" font-size="10">
+          <text x="180" y="215">RAGAS offline ·</text>
+          <text x="290" y="215">Langfuse online ·</text>
+          <text x="410" y="215">faithfulness · context precision/recall</text>
+        </g>
       </svg>
-      <div class="diagram-cap">Fig. 5.1 — A production RAG pipeline at glance</div>
+      <div class="diagram-cap">Fig. 5.1 — Production RAG pipeline: query path, ingestion, evaluation</div>
     </div>
 
-    <div class="topics" style="margin-top:50px">
-      <div class="topic"><div class="ix">5.1 · Chunking</div><h4>Recursive · semantic · structural.</h4><p>One-size-fits-all chunking is the #1 RAG quality killer. Chunk by document <em>structure</em> (headings, tables, code blocks), not by arbitrary token count.</p></div>
-      <div class="topic"><div class="ix">5.2 · Embeddings</div><h4>Domain-tuned beats generic.</h4><p>Start with <code style="font-family:var(--mono);font-size:12px">text-embedding-3-large</code> or <code style="font-family:var(--mono);font-size:12px">bge-large</code>. For internal jargon, fine-tune. Test recall@10 before deploying.</p></div>
-      <div class="topic"><div class="ix">5.3 · Hybrid</div><h4>BM25 + dense + filters.</h4><p>Pure semantic search misses exact-match queries (error codes, IDs). Always combine lexical, vector, and metadata. Reciprocal Rank Fusion to merge.</p></div>
-      <div class="topic"><div class="ix">5.4 · Rerank</div><h4>Cross-encoders, every time.</h4><p>Cohere Rerank, BGE-reranker, Jina. The single highest-leverage upgrade — adds 20–40% to nDCG for ~50ms of latency.</p></div>
-      <div class="topic"><div class="ix">5.5 · Graph RAG</div><h4>When relationships matter.</h4><p>Customer→Account→Incident→RootCause traversals. Neo4j or Memgraph + LLM-extracted entities. Powerful for RCA, fraud, support.</p></div>
-      <div class="topic"><div class="ix">5.6 · Grounding</div><h4>Citations are non-negotiable.</h4><p>Every claim must trace to a chunk ID. Reject ungrounded answers in post-processing. This is how you kill hallucination at the architecture level.</p></div>
+    <!-- ───────────────────────────────────────────────────
+         5A · EMBEDDINGS
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-embeddings">
+      <div class="subchap-tag"><span class="num">5A</span>Phase 1 — Embeddings</div>
+      <h2>Turning words<br>into <em>numbers.</em></h2>
+      <p class="lead">Embeddings convert text into a vector — a list of numbers — so a computer can measure how similar two pieces of text are <em>in meaning.</em> "Doctor" and "physician" end up close together; "doctor" and "banana" don't. This is the foundation every RAG system rests on.</p>
+
+      <div class="phase-block">
+        <div class="phase-cell">
+          <div class="lbl">Free / Open-Source</div>
+          <h5>Self-hosted leaders</h5>
+          <ul>
+            <li><strong>BGE</strong> (BAAI) — top open-source quality, GPU-friendly</li>
+            <li><strong>Sentence-Transformers</strong> (MiniLM, mpnet) — small, fast, edge / laptop</li>
+            <li><strong>E5</strong> (Microsoft) — multilingual, instruction-tuned</li>
+            <li><strong>Nomic Embed</strong> — fully open weights + training data, compliance-friendly</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">Paid / API</div>
+          <h5>Managed services</h5>
+          <ul>
+            <li><strong>OpenAI text-embedding-3</strong> (small / large) — zero ops, dominant choice</li>
+            <li><strong>Cohere Embed v3</strong> — strong multilingual + hybrid search</li>
+            <li><strong>Voyage AI</strong> — domain-specialized for code, finance, law</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">2026 Reality</div>
+          <h5>What enterprises actually run</h5>
+          <p>OpenAI <code style="font-family:var(--mono);font-size:12px">text-embedding-3</code> dominates managed; Cohere is second. Air-gapped shops run BGE or E5 on internal GPU.</p>
+          <p style="margin-top:6px"><strong style="color:var(--terracotta-d)">Decision rule:</strong> SaaS allowed → OpenAI / Cohere. Air-gapped → BGE.</p>
+        </div>
+      </div>
     </div>
 
-    <table class="cmp" style="margin-top:48px">
-      <thead><tr><th>Vector DB</th><th>Best For</th><th>Hybrid</th><th>Self-Host</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>Pinecone</td><td>Managed, fast, scales</td><td>✓</td><td>✗</td><td>Default for SaaS-first teams</td></tr>
-        <tr><td>Weaviate</td><td>GraphQL, modules, hybrid</td><td>✓</td><td>✓</td><td>Strong open-source story</td></tr>
-        <tr><td>Milvus</td><td>Billion-scale, GPU index</td><td>✓</td><td>✓</td><td>Heavy-duty workloads</td></tr>
-        <tr><td>pgvector</td><td>Already-have-Postgres</td><td>via extns</td><td>✓</td><td>Best ops story for many shops</td></tr>
-        <tr><td>Elasticsearch</td><td>Mature lexical + dense</td><td>✓</td><td>✓</td><td>Excellent for hybrid out-of-box</td></tr>
-        <tr><td>Chroma / FAISS</td><td>Prototypes, embedded</td><td>limited</td><td>✓</td><td>Don't ship to prod alone</td></tr>
-      </tbody>
-    </table>
+    <!-- ───────────────────────────────────────────────────
+         5B · CHUNKING
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-chunking">
+      <div class="subchap-tag"><span class="num">5B</span>Phase 2 — Chunking</div>
+      <h2>Cutting documents<br>into <em>pieces.</em></h2>
+      <p class="lead">Chunking breaks a big document into smaller pieces that fit in a single search result. <strong>Bad chunking is the #1 cause of bad RAG</strong> — and one-size-fits-all chunking is how most teams sabotage themselves before they've even started.</p>
+
+      <div class="topics" style="margin-top:32px">
+        <div class="topic">
+          <div class="ix">Strategy 01</div>
+          <h4>Fixed-size.</h4>
+          <p>"Every 500 words." Fast, dumb, OK baseline. Use only for prototypes.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Strategy 02</div>
+          <h4>Recursive.</h4>
+          <p>Splits by paragraph → sentence → word until pieces fit. <strong>Default for most text.</strong></p>
+        </div>
+        <div class="topic">
+          <div class="ix">Strategy 03</div>
+          <h4>Semantic.</h4>
+          <p>Uses embeddings to find natural topic breaks. Use for rambling content — interviews, meeting notes.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Strategy 04</div>
+          <h4>Document-structure.</h4>
+          <p>Uses headings, tables, sections. Use for technical docs, contracts, manuals.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Strategy 05</div>
+          <h4>Parent-child.</h4>
+          <p>Search small chunks but return the bigger paragraph around them. Use for legal, medical — when context matters.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Strategy 06</div>
+          <h4>Late / Agentic.</h4>
+          <p>Late: embed whole doc first, then chunk. Agentic: an LLM decides where to cut. For weird mixed-format content with budget.</p>
+        </div>
+      </div>
+
+      <div class="phase-block" style="margin-top:32px">
+        <div class="phase-cell">
+          <div class="lbl">Free Parsing</div>
+          <h5>Get text out cleanly</h5>
+          <ul>
+            <li><strong>Unstructured.io</strong> — industry standard for messy PDFs/Word/HTML/PPTX</li>
+            <li><strong>Docling</strong> (IBM) — technical PDFs with tables &amp; formulas</li>
+            <li><strong>LangChain / LlamaIndex splitters</strong> — once you have clean text</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">Paid Parsing</div>
+          <h5>For tricky docs</h5>
+          <ul>
+            <li><strong>LlamaParse</strong> — complex tables, forms, multi-column</li>
+            <li><strong>Unstructured commercial API</strong> — when self-hosting parsing hurts</li>
+            <li><strong>Azure Document Intelligence / AWS Textract</strong> — scanned PDFs on cloud</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">2026 Reality</div>
+          <h5>The standard recipe</h5>
+          <p><strong>Unstructured.io + LlamaParse</strong> for parsing → recursive + parent-child for chunking. Semantic chunking is gaining ground for unstructured corpora.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5C · VECTOR DB
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-vectordb">
+      <div class="subchap-tag"><span class="num">5C</span>Phase 3 — Vector Database</div>
+      <h2>Storage and<br><em>millisecond search.</em></h2>
+      <p class="lead">Stores millions or billions of vectors and finds the closest matches to a query in milliseconds. Without it, search is too slow. The right kind depends entirely on scale — and most teams pick wrong, either over-engineering at MVP or hitting a wall at scale.</p>
+
+      <table class="cmp" style="margin-top:32px">
+        <thead><tr><th>Vector DB</th><th>Use When</th><th>Hybrid</th><th>Self-Host</th><th>Tier</th></tr></thead>
+        <tbody>
+          <tr><td><strong>pgvector</strong></td><td>&lt;10M vectors and you already use Postgres. The underrated correct answer for most enterprise RAG.</td><td>via extns</td><td>✓</td><td><span class="pill g">Free</span></td></tr>
+          <tr><td><strong>Pinecone</strong></td><td>Zero ops needed, fastest path from "we need RAG" to production. Serverless scales beautifully.</td><td>✓</td><td>✗</td><td><span class="pill a">Paid</span></td></tr>
+          <tr><td><strong>Qdrant</strong></td><td>Best self-hosted vector DB. Rust-based, fast, excellent metadata filtering.</td><td>✓</td><td>✓</td><td><span class="pill g">Free</span></td></tr>
+          <tr><td><strong>Weaviate</strong></td><td>Hybrid search baked in plus multi-tenant isolation. GraphQL native.</td><td>✓</td><td>✓</td><td><span class="pill g">Free</span></td></tr>
+          <tr><td><strong>Milvus</strong> / Zilliz</td><td>Billion-scale with distributed clusters. Heavy-duty workloads.</td><td>✓</td><td>✓</td><td><span class="pill g">Free</span></td></tr>
+          <tr><td><strong>Elasticsearch</strong> / OpenSearch</td><td>You already run them for keyword search and want to add vectors.</td><td>✓</td><td>✓</td><td><span class="pill g">Free</span></td></tr>
+          <tr><td><strong>MongoDB Atlas</strong></td><td>Your data already lives in MongoDB.</td><td>✓</td><td>✗</td><td><span class="pill a">Paid</span></td></tr>
+          <tr><td><strong>Turbopuffer</strong></td><td>Huge volume, cost matters more than latency. Cold-storage friendly.</td><td>✓</td><td>✗</td><td><span class="pill a">Paid</span></td></tr>
+          <tr><td><strong>Chroma / FAISS</strong></td><td>Prototypes, demos, notebooks. Don't ship FAISS alone to prod.</td><td>limited</td><td>✓</td><td><span class="pill g">Free</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="note-inline">
+        <strong>2026 reality:</strong> pgvector for MVPs (&lt;5–10M vectors), Pinecone for production with serverless and low ops, Milvus / Weaviate for on-prem and air-gapped, Qdrant for complex filtering and edge, Elasticsearch for keyword-first legacy stacks. <strong>Custom stacks have risen to ~36% adoption</strong> as teams consolidate to fewer databases.
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5D · RETRIEVAL
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-retrieval">
+      <div class="subchap-tag"><span class="num">5D</span>Phase 4 — Retrieval</div>
+      <h2>Finding the<br><em>right pieces.</em></h2>
+      <p class="lead">Given a user's question, pull back the top N most relevant chunks. The strategy you choose dictates 60–80% of your final quality.</p>
+
+      <!-- Retrieval flow diagram -->
+      <div class="diagram" style="margin-top:32px">
+        <svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:Geist Mono;font-size:11px">
+          <defs>
+            <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b54a2e"/></marker>
+          </defs>
+          <text x="460" y="22" font-size="11" fill="#6b6358" text-anchor="middle" letter-spacing="2">HYBRID RETRIEVAL — THE 2026 PRODUCTION STANDARD</text>
+
+          <!-- query node -->
+          <rect x="20" y="120" width="130" height="50" rx="3" fill="#14110d" stroke="#14110d"/>
+          <text x="85" y="142" fill="#f5f1e8" font-weight="500" text-anchor="middle">Query</text>
+          <text x="85" y="158" fill="#a8a294" font-size="9" text-anchor="middle">user question</text>
+
+          <!-- two parallel branches -->
+          <rect x="220" y="60" width="180" height="60" rx="3" fill="#f5f1e8" stroke="#14110d"/>
+          <text x="310" y="86" fill="#14110d" font-weight="500" text-anchor="middle">Dense (Vector)</text>
+          <text x="310" y="102" fill="#6b6358" font-size="9" text-anchor="middle">embedding similarity</text>
+          <text x="310" y="115" fill="#6b6358" font-size="9" text-anchor="middle">good for paraphrased questions</text>
+
+          <rect x="220" y="170" width="180" height="60" rx="3" fill="#f5f1e8" stroke="#14110d"/>
+          <text x="310" y="196" fill="#14110d" font-weight="500" text-anchor="middle">Sparse (BM25)</text>
+          <text x="310" y="212" fill="#6b6358" font-size="9" text-anchor="middle">exact keyword match</text>
+          <text x="310" y="225" fill="#6b6358" font-size="9" text-anchor="middle">IDs · codes · names · acronyms</text>
+
+          <!-- fusion -->
+          <rect x="450" y="115" width="160" height="60" rx="3" fill="#f5f1e8" stroke="#b54a2e" stroke-width="1.5"/>
+          <text x="530" y="141" fill="#14110d" font-weight="500" text-anchor="middle">RRF Fusion</text>
+          <text x="530" y="157" fill="#6b6358" font-size="9" text-anchor="middle">reciprocal rank fusion</text>
+          <text x="530" y="170" fill="#6b6358" font-size="9" text-anchor="middle">merge into top-50</text>
+
+          <!-- rerank -->
+          <rect x="660" y="115" width="130" height="60" rx="3" fill="#f5f1e8" stroke="#14110d"/>
+          <text x="725" y="141" fill="#14110d" font-weight="500" text-anchor="middle">Reranker</text>
+          <text x="725" y="157" fill="#6b6358" font-size="9" text-anchor="middle">cross-encoder</text>
+          <text x="725" y="170" fill="#6b6358" font-size="9" text-anchor="middle">top-50 → top-5</text>
+
+          <!-- final -->
+          <rect x="830" y="115" width="80" height="60" rx="3" fill="#14110d" stroke="#14110d"/>
+          <text x="870" y="141" fill="#f5f1e8" font-weight="500" text-anchor="middle">Top 5</text>
+          <text x="870" y="157" fill="#a8a294" font-size="9" text-anchor="middle">to LLM</text>
+
+          <!-- arrows -->
+          <g stroke="#b54a2e" stroke-width="1.4" fill="none" marker-end="url(#ar3)">
+            <path d="M 150 145 Q 185 90 218 90"/>
+            <path d="M 150 145 Q 185 200 218 200"/>
+            <path d="M 400 90 Q 425 145 448 145"/>
+            <path d="M 400 200 Q 425 145 448 145"/>
+            <line x1="610" y1="145" x2="658" y2="145"/>
+            <line x1="790" y1="145" x2="828" y2="145"/>
+          </g>
+
+          <!-- legend bottom -->
+          <line x1="40" y1="255" x2="880" y2="255" stroke="#d8d1bf" stroke-dasharray="2 3"/>
+          <text x="40" y="272" font-size="10" fill="#6b6358">Optional ColBERT (late interaction) replaces both legs for high-stakes domains where 5% recall improvement justifies 3× latency</text>
+        </svg>
+        <div class="diagram-cap">Fig. 5.2 — Hybrid retrieval: dense + sparse + fusion + rerank</div>
+      </div>
+
+      <div class="phase-block" style="margin-top:32px">
+        <div class="phase-cell">
+          <div class="lbl">When to Use What</div>
+          <h5>Pick by query type.</h5>
+          <ul>
+            <li>General docs / chat → <strong>hybrid</strong> (dense + BM25 + RRF)</li>
+            <li>Names, error codes, IDs → keep <strong>BM25</strong> in the mix</li>
+            <li>High-stakes long answers → add <strong>ColBERT</strong></li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">Free Tools</div>
+          <h5>Open-source options</h5>
+          <ul>
+            <li><strong>Elasticsearch / OpenSearch / Tantivy</strong> — BM25 leg</li>
+            <li><strong>Weaviate / Qdrant / Milvus</strong> — hybrid out of the box</li>
+            <li><strong>RAGatouille</strong> — easy ColBERT</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">2026 Reality</div>
+          <h5>Hybrid is the consensus.</h5>
+          <p>Hybrid retrieval is the consensus enterprise strategy. Either inside Weaviate / Qdrant, or pgvector + Postgres full-text search as the cheap version, or Elasticsearch + a vector DB side-by-side.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5E · QUERY TRANSFORMATION
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-query">
+      <div class="subchap-tag"><span class="num">5E</span>Phase 5 — Query Transformation</div>
+      <h2>Making the question<br><em>search-friendly.</em></h2>
+      <p class="lead">Real user questions are messy: <em>"can you tell me about that issue we discussed?"</em> Query transformation rewrites them into something a retriever can actually answer.</p>
+
+      <ol class="editorial-list" style="margin-top:24px">
+        <li><div class="nn">i.</div><div><h5>Query rewriting.</h5><p>LLM rephrases a vague question. <strong>Mandatory in any chat app</strong> — resolves "it", "they", "that ticket".</p></div></li>
+        <li><div class="nn">ii.</div><div><h5>Multi-query.</h5><p>LLM generates 3–5 versions of the question; you search all of them. Use when one query gives bad recall.</p></div></li>
+        <li><div class="nn">iii.</div><div><h5>HyDE (Hypothetical Document Embeddings).</h5><p>LLM writes a fake answer first, then embeds <em>that</em> to search. Use when questions are short or abstract.</p></div></li>
+        <li><div class="nn">iv.</div><div><h5>Step-back prompting.</h5><p>LLM asks a more general version first. Use for "why" and reasoning-heavy questions.</p></div></li>
+        <li><div class="nn">v.</div><div><h5>Decomposition.</h5><p>Splits "compare A and B" into two sub-questions. Use for analytical questions.</p></div></li>
+        <li><div class="nn">vi.</div><div><h5>Routing.</h5><p>LLM picks which data source to hit (HR docs vs IT docs). <strong>Use when you have multiple knowledge bases.</strong></p></div></li>
+      </ol>
+
+      <div class="note-inline">
+        <strong>2026 standard:</strong> Query rewriting + routing in every production system. HyDE and multi-query in chatbots. <strong>DSPy</strong> when you want to programmatically optimize these prompts instead of hand-tuning.
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5F · RERANKING
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-rerank">
+      <div class="subchap-tag"><span class="num">5F</span>Phase 6 — Re-ranking</div>
+      <h2>Picking the<br><em>best of the top.</em></h2>
+      <p class="lead">Retrieval gives you 50 candidates. A reranker reads each one with the query and reorders them so the top 5 are <em>actually</em> the best 5. <strong>This is the single biggest quality win after hybrid search</strong> — almost every production system uses one now.</p>
+
+      <div class="phase-block" style="margin-top:32px">
+        <div class="phase-cell">
+          <div class="lbl">Free / Open-Source</div>
+          <h5>Self-hosted leaders</h5>
+          <ul>
+            <li><strong>BGE Reranker v2-m3</strong> — default open reranker, excellent</li>
+            <li><strong>Jina Reranker</strong> — multilingual alternative</li>
+            <li><strong>MixedBread (mxbai-rerank)</strong> — small &amp; fast</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">Paid / API</div>
+          <h5>Managed</h5>
+          <ul>
+            <li><strong>Cohere Rerank 3</strong> — current gold standard, used heavily in enterprise</li>
+            <li><strong>Voyage Rerank</strong> — finance &amp; legal domains</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">2026 Reality</div>
+          <h5>Almost universal now.</h5>
+          <p><strong>Cohere Rerank for SaaS, BGE Reranker for self-hosted.</strong> Almost always rerank top-50 down to top-5. Adds 50ms of latency, gives 20–40% nDCG lift.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5G · CONTEXT ENGINEERING + GENERATION
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-context">
+      <div class="subchap-tag"><span class="num">5G</span>Phases 7–8 — Context &amp; Generation</div>
+      <h2>What the LLM<br><em>actually sees.</em></h2>
+      <p class="lead">Once you have the top chunks, two more critical decisions remain: how to <strong>arrange them in the prompt</strong>, and <strong>which model</strong> generates the final answer.</p>
+
+      <div class="topics" style="margin-top:32px">
+        <div class="topic">
+          <div class="ix">Context · 7.1</div>
+          <h4>Reorder by position.</h4>
+          <p>Put best chunks at top <em>and</em> bottom — LLMs forget the middle. <strong>Use always.</strong></p>
+        </div>
+        <div class="topic">
+          <div class="ix">Context · 7.2</div>
+          <h4>Compress with LLMLingua.</h4>
+          <p>Shrinks chunks by removing filler. Use when token costs are high — Microsoft's LLMLingua is the standard.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Context · 7.3</div>
+          <h4>Summarize &amp; dedupe.</h4>
+          <p>Replace long chunks with their summaries for contracts/reports. Remove near-duplicates in news / legal corpora.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Generation · 8.1</div>
+          <h4>Frontier API.</h4>
+          <p><strong>Claude · GPT · Gemini.</strong> Use for highest quality, especially complex reasoning over long docs.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Generation · 8.2</div>
+          <h4>Open-source.</h4>
+          <p><strong>Llama · Mistral · Qwen · DeepSeek.</strong> For self-hosted, regulated, cost-sensitive deployments.</p>
+        </div>
+        <div class="topic">
+          <div class="ix">Generation · 8.3</div>
+          <h4>Critical prompt patterns.</h4>
+          <p>"Answer only from context." · "If you don't know, say so." · "Cite the source ID after each fact." Non-negotiable.</p>
+        </div>
+      </div>
+
+      <div class="note-inline">
+        <strong>2026 routing pattern:</strong> Many enterprises route easy questions to small models (Haiku, 4o-mini, Llama 3.x 8B) and hard ones to frontier models. 60–80% cost reduction with no quality loss.
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5H · TYPES OF RAG (DECISION MATRIX)
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-types">
+      <div class="subchap-tag"><span class="num">5H</span>Phase 9 — The Types of RAG</div>
+      <h2>Which RAG<br>do you <em>actually</em> need?</h2>
+      <p class="lead">Twenty named RAG variants exist. Most teams need three or four. This matrix tells you when to use each — and just as importantly, when <em>not</em> to.</p>
+
+      <table class="matrix">
+        <thead><tr><th>Architecture</th><th>Use When</th><th>Don't Use When</th></tr></thead>
+        <tbody>
+          <tr><td>Naive RAG</td><td>Prototyping, simple FAQ, one knowledge base</td><td>Multi-step reasoning, conversational chat</td></tr>
+          <tr><td>Advanced RAG</td><td>Going to production with real users (rewriting + reranking)</td><td>Pure prototype</td></tr>
+          <tr><td>Modular RAG</td><td>Large team, swappable components, A/B tests</td><td>Tiny team or single use case</td></tr>
+          <tr><td>Hybrid RAG</td><td>Default for production in 2026 — dense + sparse</td><td>Pure semantic with no jargon / codes</td></tr>
+          <tr><td>Multi-query RAG</td><td>Vague questions, low recall</td><td>Latency-critical paths</td></tr>
+          <tr><td>HyDE RAG</td><td>Short, abstract queries</td><td>Long, specific queries (overkill)</td></tr>
+          <tr><td>Parent-child / Small-to-Big</td><td>Legal, medical, contracts — context matters</td><td>Tweets, short emails</td></tr>
+          <tr><td>RAPTOR</td><td>Big books, long reports, research papers — hierarchical summaries</td><td>News / dynamic content (rebuild cost)</td></tr>
+          <tr><td>Self-RAG</td><td>High-accuracy, model can self-critique</td><td>Latency-sensitive chat</td></tr>
+          <tr><td>Corrective RAG (CRAG)</td><td>Open-domain QA where retrieval often fails</td><td>Closed corpora with known coverage</td></tr>
+          <tr><td>Adaptive RAG</td><td>Mixed-difficulty queries (FAQ + research)</td><td>Single query type</td></tr>
+          <tr><td>Multi-hop RAG</td><td>"Compare X and Y", chained-fact questions</td><td>Single-fact lookups</td></tr>
+          <tr><td>FLARE (active RAG)</td><td>Long-form generation needing facts mid-flow</td><td>Short answers</td></tr>
+          <tr><td>GraphRAG</td><td>"How does X relate to Y" across many docs · entity-heavy domains</td><td>Simple lookups (huge build cost)</td></tr>
+          <tr><td>LightRAG / HybridRAG</td><td>Want graph benefits without GraphRAG's cost</td><td>Neither — just use hybrid</td></tr>
+          <tr><td>Agentic RAG</td><td>Complex tasks needing planning, tool use, retries</td><td>Anything one retrieval call solves</td></tr>
+          <tr><td>Multimodal RAG</td><td>PDFs with figures, tables, scanned docs, video</td><td>Pure text</td></tr>
+          <tr><td>Memory-augmented RAG</td><td>Personalized assistants, long sessions</td><td>One-shot QA</td></tr>
+          <tr><td>CAG (no retrieval)</td><td>&lt;100K-token static corpus, latency matters</td><td>Anything large or changing</td></tr>
+          <tr><td>RAFT (fine-tuned RAG)</td><td>High volume, narrow domain, robustness to bad retrieval</td><td>Small data or fast-changing corpora</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5I · MULTIMODAL + EVAL + PRODUCTION + SECURITY
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-prodops">
+      <div class="subchap-tag"><span class="num">5I</span>Phases 10–13 — Multimodal · Eval · Prod · Security</div>
+      <h2>Beyond text — and<br>how you <em>know</em> it works.</h2>
+      <p class="lead">Real corpora aren't just text. Real systems aren't just demos. Four production realities every team hits as they leave the prototype.</p>
+
+      <div class="topics" style="margin-top:32px">
+        <div class="topic">
+          <div class="ix">Phase 10 · Multimodal</div>
+          <h4>Images, tables, audio, code.</h4>
+          <ul>
+            <li><strong>ColPali</strong> — document-image retrieval, exploding for PDF-heavy corpora (insurance, legal, healthcare)</li>
+            <li><strong>CLIP / SigLIP</strong> — image embeddings</li>
+            <li><strong>Whisper</strong> — meeting / video transcription</li>
+            <li><strong>NL2SQL via LLM</strong> — standard for BI / analytics RAG</li>
+            <li><strong>tree-sitter</strong> — AST-aware code chunking</li>
+          </ul>
+        </div>
+        <div class="topic">
+          <div class="ix">Phase 11 · Evaluation</div>
+          <h4>Did we find &amp; answer right?</h4>
+          <ul>
+            <li><strong>RAGAS</strong> — default RAG eval framework (faithfulness, relevance, precision, recall)</li>
+            <li><strong>DeepEval</strong> — pytest-style assertions</li>
+            <li><strong>TruLens / Phoenix</strong> — tracing + feedback</li>
+            <li><strong>Promptfoo</strong> — A/B + CI regression</li>
+            <li><strong>Langfuse / LangSmith</strong> — production tracing at scale</li>
+          </ul>
+        </div>
+        <div class="topic">
+          <div class="ix">Phase 12 · Production</div>
+          <h4>The boring critical glue.</h4>
+          <ul>
+            <li><strong>Airflow / Prefect / Dagster</strong> — ingestion pipelines</li>
+            <li><strong>Redis semantic cache / GPTCache</strong> — saves LLM cost on similar queries</li>
+            <li><strong>Langfuse / LangSmith / Phoenix</strong> — tracing</li>
+            <li><strong>Helicone</strong> — LLM cost monitoring</li>
+          </ul>
+        </div>
+        <div class="topic">
+          <div class="ix">Phase 13 · Security</div>
+          <h4>Day-one or doomed.</h4>
+          <ul>
+            <li><strong>Microsoft Presidio</strong> — PII redaction (free)</li>
+            <li><strong>Per-user ACLs</strong> — store as metadata, filter at query time</li>
+            <li><strong>Lakera / Protect AI</strong> — prompt injection defense</li>
+            <li><strong>Audit logs</strong> — who asked what, what chunks returned</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5J · SCALE + FRAMEWORKS + FRONTIER
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-scale">
+      <div class="subchap-tag"><span class="num">5J</span>Phases 14–16 — Scale · Frameworks · Frontier</div>
+      <h2>Scaling, gluing,<br>and <em>what's next.</em></h2>
+      <p class="lead">When you cross 10M vectors, multi-tenant, or high QPS — and when you start asking whether long-context models or knowledge graphs change the game.</p>
+
+      <div class="phase-block" style="margin-top:32px">
+        <div class="phase-cell">
+          <div class="lbl">Phase 14 · Scale</div>
+          <h5>Billions of vectors.</h5>
+          <ul>
+            <li><strong>Sharding</strong> by tenant or topic</li>
+            <li><strong>Quantization</strong> — binary / 8-bit + float rerank, <em>10× memory savings</em></li>
+            <li><strong>DiskANN / SPANN</strong> — disk-based for billion-scale</li>
+            <li><strong>Tiered storage</strong> — hot in RAM, cold on S3</li>
+            <li><strong>Re-embedding plan</strong> — when you upgrade your embedding model, you re-embed everything. Plan for it.</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">Phase 15 · Frameworks</div>
+          <h5>The orchestrators.</h5>
+          <ul>
+            <li><strong>LangChain / LangGraph</strong> — biggest ecosystem, agentic flows, ~119K stars</li>
+            <li><strong>LlamaIndex</strong> — best for data-heavy RAG, 160+ connectors</li>
+            <li><strong>Haystack</strong> — auditable, regulated industries</li>
+            <li><strong>DSPy</strong> — programmatic prompt optimization</li>
+            <li><strong>LLMWare</strong> — small models, CPU / edge</li>
+          </ul>
+        </div>
+        <div class="phase-cell">
+          <div class="lbl">Phase 16 · Frontier</div>
+          <h5>The research edge.</h5>
+          <ul>
+            <li><strong>Long-context vs RAG</strong> — when models hit 1M+ tokens, sometimes skip RAG (still cheaper to retrieve, though)</li>
+            <li><strong>CAG</strong> — preload everything, no retrieval (small static corpora)</li>
+            <li><strong>RAFT</strong> — fine-tune on retrieved docs to handle noisy retrieval</li>
+            <li><strong>FLARE</strong> — model retrieves mid-generation when uncertain</li>
+            <li><strong>GraphRAG</strong> — Microsoft's KG approach, retrieve subgraphs</li>
+            <li><strong>Mem0 · Letta · Zep</strong> — long-term agentic memory</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5K · TWO REFERENCE STACKS
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-stacks">
+      <div class="subchap-tag"><span class="num">5K</span>Reference Stacks</div>
+      <h2>Two stacks<br>you can <em>copy.</em></h2>
+      <p class="lead">Take one of these and ship. Stack A is what you build over a weekend to validate. Stack B is what you grow into when real users arrive.</p>
+
+      <div class="stack-grid">
+        <!-- Stack A -->
+        <div class="stack-card">
+          <div class="stack-card-head">
+            <div class="label">Stack A</div>
+            <h4>Small RAG <em>· prototype to MVP</em></h4>
+            <div class="meta">&lt; 1M docs · 1 team · weekend build</div>
+          </div>
+          <table>
+            <tr><th>Parsing</th><td>Unstructured.io (open-source)</td></tr>
+            <tr><th>Chunking</th><td>LangChain RecursiveCharacterTextSplitter</td></tr>
+            <tr><th>Embeddings</th><td>OpenAI text-embedding-3-small <em>or</em> BGE-small</td></tr>
+            <tr><th>Vector DB</th><td>pgvector <em>or</em> Chroma</td></tr>
+            <tr><th>Retrieval</th><td>Dense only · top-10</td></tr>
+            <tr><th>Reranker</th><td>Skip · add BGE-reranker if needed</td></tr>
+            <tr><th>LLM</th><td>Claude Haiku · GPT-4o-mini · Llama 3.x 8B</td></tr>
+            <tr><th>Framework</th><td>LlamaIndex (fastest to ship)</td></tr>
+            <tr><th>Eval</th><td>RAGAS</td></tr>
+            <tr><th>Monitoring</th><td>Langfuse free tier</td></tr>
+          </table>
+          <div class="footrow">
+            <span>Cost: <strong>~$0–$50/mo</strong></span>
+            <span>Build time: <strong>a weekend</strong></span>
+          </div>
+        </div>
+
+        <!-- Stack B -->
+        <div class="stack-card featured">
+          <div class="stack-card-head">
+            <div class="label">Stack B</div>
+            <h4>Enterprise RAG <em>· scalable, regulated</em></h4>
+            <div class="meta">10M+ docs · multi-tenant · 2–6 months for v1</div>
+          </div>
+          <table>
+            <tr><th>Parsing</th><td>Unstructured commercial + LlamaParse</td></tr>
+            <tr><th>Chunking</th><td>Recursive + parent-child + semantic (mixed)</td></tr>
+            <tr><th>Embeddings</th><td>OpenAI text-embedding-3-large <em>or</em> BGE-large self-hosted</td></tr>
+            <tr><th>Vector DB</th><td>Pinecone · Qdrant · Weaviate · Milvus (billion-scale)</td></tr>
+            <tr><th>Keyword</th><td>Elasticsearch / OpenSearch (BM25 leg)</td></tr>
+            <tr><th>Retrieval</th><td>Hybrid (dense + BM25) with RRF fusion</td></tr>
+            <tr><th>Reranker</th><td>Cohere Rerank 3 <em>or</em> BGE-reranker-v2</td></tr>
+            <tr><th>Query layer</th><td>Rewriting + routing + decomposition</td></tr>
+            <tr><th>LLM</th><td>Router: Sonnet/Opus or GPT-4-class for hard, Haiku/4o-mini for easy</td></tr>
+            <tr><th>Framework</th><td>LangChain + LangGraph · Haystack if regulated</td></tr>
+            <tr><th>Caching</th><td>Redis semantic cache + GPTCache</td></tr>
+            <tr><th>Eval</th><td>RAGAS offline + Promptfoo CI + Langfuse online</td></tr>
+            <tr><th>Observability</th><td>Langfuse / LangSmith + OpenTelemetry</td></tr>
+            <tr><th>Security</th><td>Presidio · ACL filters · Lakera / Protect AI</td></tr>
+            <tr><th>Ingestion</th><td>Airflow / Prefect / Dagster</td></tr>
+            <tr><th>Deployment</th><td>Kubernetes · GPU autoscaling</td></tr>
+          </table>
+          <div class="footrow">
+            <span>Cost: <strong>$5K–$100K+/mo at scale</strong></span>
+            <span>Build time: <strong>2–6 months for v1</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────────────────────────────
+         5L · BUILD ORDER
+    ─────────────────────────────────────────────────── -->
+    <div class="subchap" id="rag-buildorder">
+      <div class="subchap-tag"><span class="num">5L</span>Recommended Build Order</div>
+      <h2>The order that<br><em>actually works.</em></h2>
+      <p class="lead">Don't build phase 14 before phase 1. Don't add GraphRAG before you have evals. The order below has shipped more production RAG than any reference architecture diagram ever did.</p>
+
+      <ol class="build-order">
+        <li><h6>Foundations.</h6><p>Read up. Phase 0. Skip nothing — if you don't get the "why", you'll over- or under-engineer everything.</p></li>
+        <li><h6>Build Stack A end-to-end with one document set.</h6><p>Phases 1–8. Get a working pipeline. Don't optimize yet.</p></li>
+        <li><h6>Add evaluation.</h6><p>Phase 11. Make a small golden test set — 30–50 examples is enough to start. Now you can measure changes.</p></li>
+        <li><h6>Add hybrid search + reranking.</h6><p>Phases 4 &amp; 6. The two biggest single quality jumps in production RAG. Add together; measure with your eval set.</p></li>
+        <li><h6>Add query transformation.</h6><p>Phase 5. Rewriting and routing for chat flows. HyDE only if you need it.</p></li>
+        <li><h6>Try one advanced architecture.</h6><p>Phase 9. Agentic RAG, CRAG, or parent-child — whichever fits the dominant query type.</p></li>
+        <li><h6>Productionize.</h6><p>Phases 12 &amp; 13. Caching, tracing, security, ACLs. The part that gets you past the security review.</p></li>
+        <li><h6>Scale.</h6><p>Phase 14. Only when you actually hit scale problems. Most teams never need quantization, sharding, or DiskANN.</p></li>
+        <li><h6>Multimodal · GraphRAG · RAFT.</h6><p>Phases 10 &amp; 16. Only when the use case demands it. Big build cost, narrow payoff.</p></li>
+      </ol>
+    </div>
+
+    <div class="callout" style="margin-top:60px">
+      <strong>The honest verdict.</strong> 80% of enterprise RAG quality comes from the first six steps. Hybrid search, reranking, good chunking, query rewriting, evals, and grounded prompts. Everything else is incremental. <em>Master the basics before you reach for the frontier.</em>
+    </div>
+
   </div>
 </section>
 
